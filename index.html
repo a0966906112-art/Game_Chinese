@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>字有乾坤｜大屏幕主控</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #111827; --panel: #1f2937; --card: #f9fafb; --accent: #f59e0b;
+      --primary: #3b82f6; --ok: #10b981; --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: "Noto Sans TC", sans-serif; }
+    html, body {
+      margin: 0; height: 100dvh; overflow: hidden;
+      background: var(--bg); color: #fff; padding: 12px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--panel); padding: 10px 14px; border-radius: 12px; flex: 0 0 auto;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    input, select, button { padding: 6px 10px; border-radius: 8px; border: 0; font-size: 0.9rem; }
+    button { background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; }
+    button.warn { background: var(--accent); color: #111827; }
+    button.ok { background: var(--ok); color: #111827; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .stage {
+      display: grid; grid-template-columns: 1fr 220px; gap: 12px;
+      flex: 1 1 auto; min-height: 0; align-items: stretch;
+    }
+    .question-box {
+      background: var(--panel); border-radius: 16px; padding: 14px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 0; width: 100%; overflow: hidden; gap: 8px;
+    }
+    .stage-center {
+      flex: 1 1 auto; min-height: 0; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .scatter-square {
+      position: relative;
+      height: 100%; max-height: 100%; max-width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 3px solid #d1d5db;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .part {
+      position: absolute;
+      transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+      background: transparent;
+      color: #111827;
+      font-size: var(--part-size, 5.2rem);
+      line-height: 1;
+      font-weight: 900;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .meta { display: flex; justify-content: space-between; align-items: center; font-size: 1.05rem; color: var(--muted); flex: 0 0 auto; }
+    .timer { font-size: 2.2rem; font-weight: 900; color: var(--accent); line-height: 1; }
+    .answer-banner { font-size: 1.7rem; font-weight: 900; color: #34d399; text-align: center; min-height: 30px; line-height: 1.1; flex: 0 0 auto; }
+    .qr-box { background: var(--panel); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    #qrcode { background: #fff; padding: 8px; border-radius: 8px; }
+    .grid {
+      display: flex; flex-direction: row; gap: 10px;
+      overflow-x: auto; overflow-y: hidden; align-items: stretch;
+      flex: 0 0 148px; min-height: 0; padding-bottom: 2px;
+    }
+    .seat-card {
+      flex: 0 0 124px; background: var(--card); color: #111827;
+      border-radius: 10px; padding: 6px; cursor: pointer; border: 3px solid transparent;
+      display: flex; flex-direction: column;
+    }
+    .seat-card.correct { border-color: var(--ok); }
+    .seat-card.hidden-answer { cursor: default; opacity: 0.92; }
+    .seat-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.8rem; margin-bottom: 3px; }
+    .seat-card canvas { width: 100%; flex: 1 1 auto; min-height: 0; background: #fff; border: 1px solid #d1d5db; border-radius: 6px; display: block; object-fit: contain; }
+    .seat-mask {
+      width: 100%; flex: 1 1 auto; min-height: 0; background: #f3f4f6; border: 1px dashed #9ca3af;
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 4px; font-size: 0.75rem; font-weight: 700; color: #4b5563;
+    }
+    dialog { border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 480px); }
+    dialog canvas { width: 100%; aspect-ratio: 1 / 1; border: 2px solid #111827; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <strong>字有乾坤｜大屏幕</strong>
+      <span id="connStatus" style="margin-left:10px;color:#fbbf24;">尚未載入題庫</span>
+    </div>
+    <div class="controls">
+      <input id="roomInput" value="5A" style="width:72px;" placeholder="房號" />
+      <select id="lessonSelect"><option value="">課次</option></select>
+      <input id="secInput" type="number" value="25" min="5" max="120" style="width:68px;" title="秒數" />
+      <button onclick="loadBankAndRoom()">載入題庫並建房</button>
+      <button class="warn" id="startRoundBtn" onclick="startRound()" disabled>出題／開始倒數</button>
+      <button id="lockBtn" onclick="setPhase('locked')" disabled>立即鎖筆</button>
+      <button class="ok" id="revealBtn" onclick="setPhase('revealed')" disabled>公布答案</button>
+      <button onclick="saveToSheet()">結算存檔</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="question-box">
+      <div class="meta">
+        <span id="roundInfo">第 0 / 0 題</span>
+        <span id="phaseBadge">狀態：LOBBY</span>
+      </div>
+      <div class="stage-center">
+        <div class="scatter-square" id="partsStage"></div>
+      </div>
+      <div class="answer-banner" id="answerBanner"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="timer" id="timerText">--</span>
+        <div style="display:flex;gap:8px;">
+          <button onclick="prevRound()">上一題</button>
+          <button onclick="nextRound()">下一題</button>
+        </div>
+      </div>
+    </div>
+    <div class="qr-box">
+      <div style="font-size:0.85rem;margin-bottom:6px;">掃碼進田字格</div>
+      <div id="qrcode"></div>
+      <div id="joinUrlText" style="font-size:0.72rem;color:var(--muted);word-break:break-all;margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div class="grid" id="playersGrid"></div>
+
+  <dialog id="zoomDialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong id="zoomTitle">座號</strong>
+      <div style="display:flex;gap:8px;">
+        <button class="ok" id="toggleScoreBtn">標記答對</button>
+        <button onclick="document.getElementById('zoomDialog').close()">關閉</button>
+      </div>
+    </div>
+    <canvas id="zoomCanvas" width="600" height="600"></canvas>
+  </dialog>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyn3mN1GGhnMM1hjzZKrh5VoL2JfRP34lt6Pf8bH244ABYpfX5DYmaB6Bw-NtySBsHL/exec";
+    const DB_URL  = "https://ziyouqiankun-5a-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    const db = getDatabase(initializeApp({ databaseURL: DB_URL }));
+    let lessons = [], deck = [], roundIdx = -1, endsAt = 0, timerId = null;
+    let playersData = {}, correctMap = {}, scoresMap = {}, zoomedSeat = null;
+    let currentPhase = "lobby", activeLesson = "", isLocking = false;
+    let unsubPlayers = null, unsubState = null, listeningRoomId = "";
+    let lastPartsKey = "", lastPlacedParts = [];
+
+    function isAnswersVisible() {
+      return currentPhase === "locked" || currentPhase === "revealed";
+    }
+
+    function renderScatteredParts(parts, roundNum) {
+      const stage = document.getElementById("partsStage");
+      if (!stage) return;
+      const list = Array.isArray(parts) ? parts : [];
+      const key = `${roundNum}|${list.join(",")}`;
+      if (!list.length) {
+        stage.innerHTML = "";
+        lastPartsKey = "";
+        lastPlacedParts = [];
+        return;
+      }
+
+      const size = Math.max(220, Math.min(stage.clientWidth || 520, stage.clientHeight || 520));
+      const count = list.length;
+      const fontPx = count >= 5 ? size * 0.17 : count === 4 ? size * 0.205 : size * 0.245;
+      const radius = fontPx * 0.72;
+      const margin = radius + 12;
+
+      if (key !== lastPartsKey) {
+        const placed = [];
+        for (let i = 0; i < count; i++) {
+          let best = { x: size * 0.5, y: size * 0.5, rot: (Math.random() - 0.5) * 24 };
+          let bestScore = -1;
+          for (let attempt = 0; attempt < 45; attempt++) {
+            const x = margin + Math.random() * Math.max(20, size - margin * 2);
+            const y = margin + Math.random() * Math.max(20, size - margin * 2);
+            const minDist = placed.length
+              ? Math.min(...placed.map(p => Math.hypot(p.x - x, p.y - y)))
+              : size;
+            if (minDist >= radius * 1.8) {
+              best = { x, y, rot: (Math.random() - 0.5) * 26 };
+              break;
+            }
+            if (minDist > bestScore) {
+              bestScore = minDist;
+              best = { x, y, rot: (Math.random() - 0.5) * 22 };
+            }
+          }
+          placed.push(best);
+        }
+        lastPartsKey = key;
+        lastPlacedParts = placed;
+      }
+
+      stage.innerHTML = list.map((p, i) => {
+        const pos = lastPlacedParts[i] || { x: size * 0.5, y: size * 0.5, rot: 0 };
+        const leftPct = (pos.x / size) * 100;
+        const topPct = (pos.y / size) * 100;
+        return `<div class="part" style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;--part-size:${fontPx.toFixed(1)}px;--rot:${pos.rot.toFixed(1)}deg;z-index:${10 + i};">${p}</div>`;
+      }).join("");
+    }
+
+    function getRoomId() {
+      return (document.getElementById("roomInput").value || "5A").trim().toUpperCase();
+    }
+    function roomRef(path = "") {
+      return ref(db, `rooms/${getRoomId()}${path ? "/" + path : ""}`);
+    }
+
+    function renderQr() {
+      const roomId = getRoomId();
+      const base = new URL("play.html", location.href);
+      base.searchParams.set("room", roomId);
+      const url = base.toString();
+      const el = document.getElementById("qrcode");
+      el.innerHTML = "";
+      new QRCode(el, { text: url, width: 140, height: 140 });
+      document.getElementById("joinUrlText").textContent = url;
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function applyLessonDeck(lessonValue) {
+      const sel = document.getElementById("lessonSelect");
+      const target = String(lessonValue ?? sel.value ?? "");
+      const found = lessons.find(l => String(l.lesson) === target) || lessons[0];
+      if (!found) {
+        activeLesson = "";
+        deck = [];
+        document.getElementById("startRoundBtn").disabled = true;
+        document.getElementById("roundInfo").textContent = "第 0 / 0 題";
+        return;
+      }
+      activeLesson = String(found.lesson);
+      sel.value = activeLesson;
+      deck = shuffle(found.items || []);
+      roundIdx = -1;
+      correctMap = {};
+      scoresMap = {};
+      document.getElementById("startRoundBtn").disabled = deck.length === 0;
+      document.getElementById("roundInfo").textContent = `第 0 / ${deck.length} 題`;
+    }
+
+    window.loadBankAndRoom = async function () {
+      renderQr();
+      const status = document.getElementById("connStatus");
+      status.textContent = "讀取題庫中...";
+      const prevLesson = activeLesson || document.getElementById("lessonSelect").value;
+      try {
+        const res = await fetch(`${GAS_URL}?action=getQuestions&t=${Date.now()}`, { redirect: "follow" });
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error(`非 JSON 回應（前80字）：${text.slice(0, 80)}`);
+        }
+        if (!res.ok || (json.status && json.status !== "ok")) {
+          throw new Error(json.message || `HTTP ${res.status}`);
+        }
+
+        lessons = Array.isArray(json.data) ? json.data : [];
+        if (!lessons.length) throw new Error("題庫陣列為空，請確認工作表名稱為「部件拆解表」");
+
+        const sel = document.getElementById("lessonSelect");
+        sel.innerHTML = lessons.map(l => `<option value="${l.lesson}">第 ${l.lesson} 課 (${(l.items || []).length}字)</option>`).join("");
+
+        const hasPrev = lessons.some(l => String(l.lesson) === String(prevLesson));
+        applyLessonDeck(hasPrev ? prevLesson : lessons[0].lesson);
+
+        sel.onchange = async () => {
+          applyLessonDeck(sel.value);
+          try {
+            await update(roomRef("state"), {
+              phase: "lobby", round: 0, totalRounds: deck.length,
+              lesson: activeLesson, parts: [], answer: "", endsAt: 0
+            });
+          } catch (e) {
+            status.textContent = "切換課次寫入失敗：" + e.message;
+          }
+        };
+
+        listenRoom();
+
+        await set(roomRef("state"), {
+          phase: "lobby", round: 0, totalRounds: deck.length,
+          lesson: activeLesson, parts: [], answer: "", endsAt: 0
+        });
+        status.textContent = `已連線｜第 ${activeLesson} 課共 ${deck.length} 題`;
+      } catch (e) {
+        status.textContent = "題庫載入失敗：" + e.message;
+        console.error(e);
+      }
+    };
+
+    function listenRoom() {
+      const roomId = getRoomId();
+      if (listeningRoomId === roomId && unsubPlayers && unsubState) return;
+      if (unsubPlayers) unsubPlayers();
+      if (unsubState) unsubState();
+      listeningRoomId = roomId;
+
+      unsubPlayers = onValue(roomRef("players"), snap => {
+        playersData = snap.val() || {};
+        renderGrid();
+        if (zoomedSeat && isAnswersVisible()) {
+          drawStrokes(document.getElementById("zoomCanvas"), playersData[zoomedSeat]?.strokes || []);
+        }
+      });
+      unsubState = onValue(roomRef("state"), snap => {
+        const st = snap.val() || {};
+        const prevPhase = currentPhase;
+        currentPhase = st.phase || "lobby";
+        if (st.lesson && lessons.some(l => String(l.lesson) === String(st.lesson))) {
+          const sel = document.getElementById("lessonSelect");
+          if (String(sel.value) !== String(st.lesson)) {
+            sel.value = String(st.lesson);
+          }
+          if (activeLesson !== String(st.lesson) && deck.length === 0) {
+            applyLessonDeck(st.lesson);
+          }
+        }
+        const parts = st.parts || [];
+        document.getElementById("roundInfo").textContent = `第 ${st.round || 0} / ${st.totalRounds || 0} 題`;
+        document.getElementById("phaseBadge").textContent = `狀態：${currentPhase.toUpperCase()}`;
+        renderScatteredParts(parts, st.round || 0);
+        document.getElementById("answerBanner").textContent = currentPhase === "revealed" ? `正解：${st.answer}` : "";
+        endsAt = st.endsAt || 0;
+        startTicker();
+        if (prevPhase !== currentPhase) {
+          renderGrid();
+          const dlg = document.getElementById("zoomDialog");
+          if (!isAnswersVisible() && dlg.open) dlg.close();
+        }
+      });
+    }
+
+    function startTicker() {
+      clearInterval(timerId);
+      timerId = setInterval(async () => {
+        if (!endsAt) { document.getElementById("timerText").textContent = "--"; return; }
+        const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+        document.getElementById("timerText").textContent = `${left}s`;
+        if (left === 0 && currentPhase === "writing" && !isLocking) {
+          isLocking = true;
+          try { await setPhase("locked"); } finally { isLocking = false; }
+        }
+      }, 250);
+    }
+
+    async function pushRound(idx) {
+      if (!deck.length || idx < 0 || idx >= deck.length) return;
+      const status = document.getElementById("connStatus");
+      try {
+        roundIdx = idx;
+        correctMap = {};
+        const item = deck[roundIdx];
+        const sec = Number(document.getElementById("secInput").value) || 25;
+        await remove(roomRef("players"));
+        await update(roomRef("state"), {
+          phase: "writing", round: roundIdx + 1, totalRounds: deck.length,
+          lesson: activeLesson || document.getElementById("lessonSelect").value,
+          parts: shuffle(item.parts || []),
+          answer: item.char, endsAt: Date.now() + sec * 1000
+        });
+        document.getElementById("lockBtn").disabled = false;
+        document.getElementById("revealBtn").disabled = false;
+      } catch (e) {
+        status.textContent = "出題寫入失敗：" + e.message;
+        console.error(e);
+      }
+    }
+
+    window.startRound = () => pushRound(roundIdx < 0 ? 0 : roundIdx);
+    window.nextRound  = () => pushRound(Math.min(deck.length - 1, roundIdx + 1));
+    window.prevRound  = () => pushRound(Math.max(0, roundIdx - 1));
+    window.setPhase   = phase => update(roomRef("state"), { phase, ...(phase === "locked" ? { endsAt: Date.now() } : {}) });
+
+    function drawStrokes(canvas, strokes) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = canvas.width * 0.035; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111827";
+      for (const s of (strokes || [])) {
+        if (!s.length) continue;
+        ctx.beginPath();
+        ctx.moveTo(s[0].x * canvas.width, s[0].y * canvas.height);
+        for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x * canvas.width, s[i].y * canvas.height);
+        ctx.stroke();
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("playersGrid");
+      const keys = Object.keys(playersData).sort();
+      const visible = isAnswersVisible();
+      grid.innerHTML = "";
+      for (const k of keys) {
+        const p = playersData[k];
+        const hasStrokes = Array.isArray(p.strokes) && p.strokes.some(s => Array.isArray(s) && s.length > 0);
+        const card = document.createElement("div");
+        card.className = "seat-card" + (visible && correctMap[k] ? " correct" : "") + (!visible ? " hidden-answer" : "");
+        const badgeText = visible
+          ? (correctMap[k] ? "✅" : "得分:" + (scoresMap[k] || 0))
+          : (hasStrokes ? "✍️ 已作答" : "等待中");
+        card.innerHTML = `<div class="seat-head"><span>${p.seat || k}號</span><span>${badgeText}</span></div>`;
+        if (visible) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 240;
+          canvas.height = 240;
+          drawStrokes(canvas, p.strokes);
+          card.appendChild(canvas);
+          card.onclick = () => openZoom(k, p);
+        } else {
+          const mask = document.createElement("div");
+          mask.className = "seat-mask";
+          mask.textContent = hasStrokes ? "鎖定後顯示作答" : "尚未送出筆畫";
+          card.appendChild(mask);
+        }
+        grid.appendChild(card);
+      }
+    }
+
+    function openZoom(key, p) {
+      if (!isAnswersVisible()) return;
+      zoomedSeat = key;
+      document.getElementById("zoomTitle").textContent = `${p.seat || key} 號作答`;
+      drawStrokes(document.getElementById("zoomCanvas"), p.strokes);
+      const btn = document.getElementById("toggleScoreBtn");
+      btn.textContent = correctMap[key] ? "取消答對" : "標記答對";
+      btn.onclick = () => {
+        const nextCorrect = !correctMap[key];
+        correctMap[key] = nextCorrect;
+        scoresMap[key] = Math.max(0, (scoresMap[key] || 0) + (nextCorrect ? 1 : -1));
+        btn.textContent = nextCorrect ? "取消答對" : "標記答對";
+        renderGrid();
+      };
+      document.getElementById("zoomDialog").showModal();
+    }
+
+    window.saveToSheet = async function () {
+      const roomId = getRoomId();
+      const rows = Object.keys(scoresMap).map(k => ({ seat: k, correct: scoresMap[k] }));
+      const totalCorrect = rows.reduce((a, b) => a + b.correct, 0);
+      await fetch(GAS_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          room: roomId,
+          student: `大屏幕結算(${roomId})`,
+          lesson: activeLesson || document.getElementById("lessonSelect").value,
+          correctCount: totalCorrect,
+          totalCount: deck.length,
+          score: totalCorrect,
+          details: rows
+        })
+      });
+      alert("已送出結算至試算表作答紀錄！");
+    };
+
+    window.addEventListener("resize", () => {
+      if (!lastPartsKey) return;
+      const parts = lastPartsKey.split("|")[1]?.split(",").filter(Boolean) || [];
+      const roundNum = Number(lastPartsKey.split("|")[0]) || 0;
+      lastPartsKey = "";
+      renderScatteredParts(parts, roundNum);
+    });
+
+    document.getElementById("roomInput").addEventListener("change", renderQr);
+    renderQr();
+  </script>
+</body>
+</html>
