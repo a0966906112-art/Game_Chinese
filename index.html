@@ -2,6 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
+  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>字有乾坤｜大屏幕主控</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -226,7 +227,7 @@
 
     function renderQr() {
       const roomId = getRoomId();
-      const base = new URL("play.html", location.href);
+      const base = new URL("player.html", location.href);
       base.searchParams.set("room", roomId);
       const url = base.toString();
       const el = document.getElementById("qrcode");
