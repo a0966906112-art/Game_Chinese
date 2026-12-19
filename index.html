@@ -2,150 +2,207 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>字有乾坤｜大屏幕主控</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #111827; --panel: #1f2937; --card: #f9fafb; --accent: #f59e0b;
-      --primary: #3b82f6; --ok: #10b981; --muted: #9ca3af;
+      --bg: #eceff4; --paper: #ffffff; --ink: #14181f; --muted: #566070; --line: #c5ccd8;
+      --red: #c62d27; --red-dark: #9c1f1a; --jade: #0b7f55; --guide: #e6b8b4;
     }
-    * { box-sizing: border-box; font-family: "Noto Sans TC", sans-serif; }
-    html, body {
-      margin: 0; height: 100dvh; overflow: hidden;
-      background: var(--bg); color: #fff; padding: 12px 16px;
-      display: flex; flex-direction: column; gap: 10px;
+    * { box-sizing: border-box; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    html, body { margin: 0; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--ink); }
+    body { padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    button {
+      min-height: 46px; padding: 0 14px; border: 0; border-radius: 10px;
+      font-size: 1.1rem; font-weight: 900; cursor: pointer; background: var(--ink); color: #fff;
     }
+    button:active { transform: translateY(1px); }
+    button.red { background: var(--red); }
+    button.jade { background: var(--jade); }
+    button.ghost { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    input, select {
+      height: 42px; padding: 0 10px; font-size: 1.1rem; font-weight: 700; color: var(--ink);
+      background: #fff; border: 2px solid var(--line); border-radius: 10px;
+    }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #1d6fe0; outline-offset: 2px; }
+
+    /* ---------- 最上方一排：設定＋出題 ---------- */
     .top {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      background: var(--panel); padding: 10px 14px; border-radius: 12px; flex: 0 0 auto;
+      display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between;
+      background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px; flex: 0 0 auto;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    input, select, button { padding: 6px 10px; border-radius: 8px; border: 0; font-size: 0.9rem; }
-    button { background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; }
-    button.warn { background: var(--accent); color: #111827; }
-    button.ok { background: var(--ok); color: #111827; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .brand strong { font-size: 1.4rem; font-weight: 900; letter-spacing: 0.04em; }
+    #connStatus { font-size: 0.95rem; font-weight: 700; color: var(--red-dark); }
+    .setup { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+    .field { display: flex; align-items: center; gap: 6px; font-size: 1rem; font-weight: 700; color: var(--muted); }
+    #startRoundBtn { min-height: 50px; padding: 0 26px; font-size: 1.3rem; }
+
+    /* ---------- 三欄：左（QR＋倒數）｜中（題目格＋按鈕）｜右（學生作答） ---------- */
     .stage {
-      display: grid; grid-template-columns: 1fr 220px; gap: 12px;
-      flex: 1 1 auto; min-height: 0; align-items: stretch;
+      flex: 1 1 auto; min-height: 0;
+      display: grid; grid-template-columns: clamp(210px, 14vw, 280px) minmax(0, 1fr) clamp(320px, 32vw, 620px);
+      grid-template-rows: minmax(0, 1fr); gap: 12px;
     }
-    .question-box {
-      background: var(--panel); border-radius: 16px; padding: 14px 20px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      min-height: 0; width: 100%; overflow: hidden; gap: 8px;
+
+    /* 左：QR code 與倒數 */
+    .rail {
+      min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 14px;
     }
-    .stage-center {
-      flex: 1 1 auto; min-height: 0; width: 100%;
-      display: flex; align-items: center; justify-content: center;
-    }
+    #roundInfo { font-size: clamp(1.3rem, 2.4vh + 0.4rem, 2rem); font-weight: 900; text-align: center; }
+    #phaseBadge { font-size: 1.05rem; font-weight: 900; padding: 4px 14px; border-radius: 999px; background: #e4e8ee; color: var(--muted); }
+    #phaseBadge[data-phase="writing"]  { background: var(--ink); color: #fff; }
+    #phaseBadge[data-phase="locked"]   { background: var(--red); color: #fff; }
+    #phaseBadge[data-phase="revealed"] { background: var(--jade); color: #fff; }
+    .join { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; }
+    .join-title { font-size: 1.1rem; font-weight: 900; }
+    #qrcode { flex: 0 0 auto; background: #fff; padding: 6px; border: 2px solid var(--line); border-radius: 8px; line-height: 0; }
+    #qrcode img, #qrcode canvas { display: block; max-width: 100%; }
+    #joinUrlText { font-size: 0.7rem; color: var(--muted); word-break: break-all; text-align: center; max-height: 3.6em; overflow: hidden; }
+    .clock { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; line-height: 1; white-space: nowrap; }
+    .clock-in { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+    #timerText { font-size: clamp(3.5rem, min(12vh, 5.2vw), 8.5rem); font-weight: 900; font-variant-numeric: tabular-nums; }
+    #timerText.long { font-size: clamp(2.6rem, min(8.6vh, 3.8vw), 6.2rem); }
+    #timerText.urgent { color: var(--red); }
+    .clock .unit { font-size: clamp(1.2rem, 2.6vh, 2rem); font-weight: 900; color: var(--muted); }
+
+    /* 中：題目格＋按鈕 */
+    .center { min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .board { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .scatter-square {
-      position: relative;
-      height: 100%; max-height: 100%; max-width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #ffffff;
-      border: 3px solid #d1d5db;
-      border-radius: 22px;
-      overflow: hidden;
+      position: relative; flex: none;
+      width: var(--sq, min(60vh, 100%)); height: var(--sq, min(60vh, 100%));
+      background: #fff; border: 5px solid var(--ink); border-radius: 8px; overflow: hidden;
     }
+    .scatter-square::before, .scatter-square::after { content: ""; position: absolute; pointer-events: none; z-index: 0; }
+    .scatter-square::before { left: 50%; top: 14px; bottom: 14px; border-left: 3px dashed var(--guide); transform: translateX(-1.5px); }
+    .scatter-square::after  { top: 50%; left: 14px; right: 14px; border-top: 3px dashed var(--guide); transform: translateY(-1.5px); }
+    .parts-layer { position: absolute; inset: 0; z-index: 1; transition: opacity 0.25s; }
+    .parts-layer.dim { opacity: 0.08; }
     .part {
-      position: absolute;
-      transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-      background: transparent;
-      color: #111827;
-      font-size: var(--part-size, 5.2rem);
-      line-height: 1;
-      font-weight: 900;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      user-select: none;
-      white-space: nowrap;
+      position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+      color: var(--ink); font-size: var(--part-size, 5.2rem); line-height: 1; font-weight: 900;
+      user-select: none; white-space: nowrap;
     }
-    .meta { display: flex; justify-content: space-between; align-items: center; font-size: 1.05rem; color: var(--muted); flex: 0 0 auto; }
-    .timer { font-size: 2.2rem; font-weight: 900; color: var(--accent); line-height: 1; }
-    .answer-banner { font-size: 1.7rem; font-weight: 900; color: #34d399; text-align: center; min-height: 30px; line-height: 1.1; flex: 0 0 auto; }
-    .qr-box { background: var(--panel); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    #qrcode { background: #fff; padding: 8px; border-radius: 8px; }
+    .answer-big {
+      position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center;
+      color: var(--jade); font-weight: 900; line-height: 1; pointer-events: none; user-select: none;
+    }
+    .answer-big.show { display: flex; }
+
+    .controls { flex: 0 0 auto; width: var(--sq, 100%); display: flex; flex-direction: column; gap: 8px; }
+    .controls .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .controls button { width: 100%; min-height: clamp(46px, 6.5vh, 64px); font-size: clamp(1.1rem, 2.3vh, 1.5rem); }
+
+    /* 右：學生作答結果 */
     .grid {
-      display: flex; flex-direction: row; gap: 10px;
-      overflow-x: auto; overflow-y: hidden; align-items: stretch;
-      flex: 0 0 148px; min-height: 0; padding-bottom: 2px;
+      min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px;
+      display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-auto-rows: max-content; gap: 10px; align-content: start;
+      background: var(--paper); border: 2px solid var(--line); border-radius: 12px;
+      --seat-fs: 15px;
+    }
+    .grid:empty::before {
+      content: "學生掃碼加入後，作答會顯示在這裡"; grid-column: 1 / -1; padding: 30px 10px; text-align: center;
+      font-size: 1.2rem; font-weight: 700; color: var(--muted);
     }
     .seat-card {
-      flex: 0 0 124px; background: var(--card); color: #111827;
-      border-radius: 10px; padding: 6px; cursor: pointer; border: 3px solid transparent;
-      display: flex; flex-direction: column;
+      min-width: 0; background: #fff; color: var(--ink); border: 3px solid var(--line); border-radius: 8px;
+      padding: 5px 6px 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; overflow: hidden;
     }
-    .seat-card.correct { border-color: var(--ok); }
-    .seat-card.hidden-answer { cursor: default; opacity: 0.92; }
-    .seat-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.8rem; margin-bottom: 3px; }
-    .seat-card canvas { width: 100%; flex: 1 1 auto; min-height: 0; background: #fff; border: 1px solid #d1d5db; border-radius: 6px; display: block; object-fit: contain; }
+    .seat-card.hidden-answer { cursor: default; }
+    .seat-card.answered { border-color: var(--ink); }
+    .seat-card.correct { border-color: var(--jade); background: #e8f6ef; }
+    .seat-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-weight: 900; font-size: var(--seat-fs); line-height: 1.3; white-space: nowrap; }
+    .seat-head .badge { font-size: 0.85em; color: var(--muted); }
+    .seat-card.correct .badge { color: var(--jade); }
+    .seat-card canvas, .seat-mask {
+      width: 100%; aspect-ratio: 1 / 1; flex: none; background: #fff; border: 2px solid var(--line); border-radius: 6px; display: block;
+    }
     .seat-mask {
-      width: 100%; flex: 1 1 auto; min-height: 0; background: #f3f4f6; border: 1px dashed #9ca3af;
-      border-radius: 6px; display: flex; align-items: center; justify-content: center;
-      text-align: center; padding: 4px; font-size: 0.75rem; font-weight: 700; color: #4b5563;
+      background: #f2f4f8; border-style: dashed; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 4px; font-size: var(--seat-fs); font-weight: 700; color: var(--muted);
     }
-    dialog { border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 480px); }
-    dialog canvas { width: 100%; aspect-ratio: 1 / 1; border: 2px solid #111827; border-radius: 12px; }
+
+    dialog { border: 0; border-radius: 14px; padding: 20px; width: calc(min(76vh, 80vw) + 40px); }
+    dialog::backdrop { background: rgba(20, 24, 31, 0.7); }
+    dialog strong { font-size: 1.8rem; font-weight: 900; }
+    dialog canvas { width: 100%; aspect-ratio: 1 / 1; border: 3px solid var(--ink); border-radius: 8px; display: block; }
+
+    /* 直式螢幕：上方 QR＋倒數、中間題目格、下方學生 */
+    @media (max-aspect-ratio: 1/1) {
+      .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) 26vh; }
+      .rail { flex-direction: row; justify-content: space-around; }
+      .clock { flex: 0 0 auto; }
+      .join { margin-top: 0; }
+    }
   </style>
 </head>
 <body>
   <div class="top">
-    <div>
+    <div class="brand">
       <strong>字有乾坤｜大屏幕</strong>
-      <span id="connStatus" style="margin-left:10px;color:#fbbf24;">尚未載入題庫</span>
+      <span id="connStatus">尚未載入題庫</span>
     </div>
-    <div class="controls">
-      <input id="roomInput" value="5A" style="width:72px;" placeholder="房號" />
-      <select id="lessonSelect"><option value="">課次</option></select>
-      <input id="secInput" type="number" value="25" min="5" max="120" style="width:68px;" title="秒數" />
-      <button onclick="loadBankAndRoom()">載入題庫並建房</button>
-      <button class="warn" id="startRoundBtn" onclick="startRound()" disabled>出題／開始倒數</button>
-      <button id="lockBtn" onclick="setPhase('locked')" disabled>立即鎖筆</button>
-      <button class="ok" id="revealBtn" onclick="setPhase('revealed')" disabled>公布答案</button>
-      <button onclick="saveToSheet()">結算存檔</button>
+    <div class="setup">
+      <label class="field">房號 <input id="roomInput" value="5A" style="width:76px;" /></label>
+      <label class="field">課次 <select id="lessonSelect"><option value="">課次</option></select></label>
+      <label class="field">秒數 <input id="secInput" type="number" value="25" min="5" max="120" style="width:76px;" /></label>
+      <button class="ghost" onclick="loadBankAndRoom()">載入題庫並建房</button>
+      <button class="red" id="startRoundBtn" onclick="startRound()" disabled>出題／開始倒數</button>
+      <button class="ghost" onclick="saveToSheet()">結算存檔</button>
     </div>
   </div>
 
   <div class="stage">
-    <div class="question-box">
-      <div class="meta">
-        <span id="roundInfo">第 0 / 0 題</span>
-        <span id="phaseBadge">狀態：LOBBY</span>
+    <aside class="rail">
+      <span id="roundInfo">第 0 / 0 題</span>
+      <span id="phaseBadge" data-phase="lobby">等待出題</span>
+      <div class="join">
+        <div class="join-title">掃碼進田字格</div>
+        <div id="qrcode"></div>
+        <div id="joinUrlText"></div>
       </div>
-      <div class="stage-center">
-        <div class="scatter-square" id="partsStage"></div>
+      <div class="clock"><div class="clock-in"><span id="timerText">--</span><span class="unit">秒</span></div></div>
+    </aside>
+
+    <div class="center">
+      <div class="board">
+        <div class="scatter-square">
+          <div class="parts-layer" id="partsStage"></div>
+          <div class="answer-big" id="answerBanner"></div>
+        </div>
       </div>
-      <div class="answer-banner" id="answerBanner"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="timer" id="timerText">--</span>
-        <div style="display:flex;gap:8px;">
-          <button onclick="prevRound()">上一題</button>
-          <button onclick="nextRound()">下一題</button>
+      <div class="controls">
+        <div class="row">
+          <button id="lockBtn" onclick="setPhase('locked')" disabled>立即鎖筆</button>
+          <button class="jade" id="revealBtn" onclick="setPhase('revealed')" disabled>公布答案</button>
+        </div>
+        <div class="row">
+          <button class="ghost" onclick="prevRound()">上一題</button>
+          <button class="ghost" onclick="nextRound()">下一題</button>
         </div>
       </div>
     </div>
-    <div class="qr-box">
-      <div style="font-size:0.85rem;margin-bottom:6px;">掃碼進田字格</div>
-      <div id="qrcode"></div>
-      <div id="joinUrlText" style="font-size:0.72rem;color:var(--muted);word-break:break-all;margin-top:6px;"></div>
-    </div>
+
+    <div class="grid" id="playersGrid"></div>
   </div>
 
-  <div class="grid" id="playersGrid"></div>
-
   <dialog id="zoomDialog">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;">
       <strong id="zoomTitle">座號</strong>
-      <div style="display:flex;gap:8px;">
-        <button class="ok" id="toggleScoreBtn">標記答對</button>
-        <button onclick="document.getElementById('zoomDialog').close()">關閉</button>
+      <div style="display:flex;gap:10px;">
+        <button class="jade" id="toggleScoreBtn">標記答對</button>
+        <button class="ghost" onclick="document.getElementById('zoomDialog').close()">關閉</button>
       </div>
     </div>
-    <canvas id="zoomCanvas" width="600" height="600"></canvas>
+    <canvas id="zoomCanvas" width="800" height="800"></canvas>
   </dialog>
 
   <script type="module">
@@ -160,7 +217,19 @@
     let playersData = {}, correctMap = {}, scoresMap = {}, zoomedSeat = null;
     let currentPhase = "lobby", activeLesson = "", isLocking = false;
     let unsubPlayers = null, unsubState = null, listeningRoomId = "";
-    let lastPartsKey = "", lastPlacedParts = [];
+    let lastPartsKey = "", lastPlacedParts = [], lastAnswer = "";
+
+    // 公布答案：把正解放大顯示在田字格中央
+    function fitAnswer() {
+      const ab = document.getElementById("answerBanner");
+      const box = document.getElementById("partsStage");
+      ab.textContent = lastAnswer;
+      ab.classList.toggle("show", !!lastAnswer);
+      if (lastAnswer) {
+        const n = Array.from(lastAnswer).length;
+        ab.style.fontSize = `calc(var(--sq, 600px) * ${(n > 1 ? 0.8 / n : 0.78).toFixed(3)})`;
+      }
+    }
 
     function isAnswersVisible() {
       return currentPhase === "locked" || currentPhase === "revealed";
@@ -178,11 +247,11 @@
         return;
       }
 
-      const size = Math.max(220, Math.min(stage.clientWidth || 520, stage.clientHeight || 520));
+      const size = 1000;
       const count = list.length;
-      const fontPx = count >= 5 ? size * 0.17 : count === 4 ? size * 0.205 : size * 0.245;
+      const fontPx = count >= 5 ? size * 0.19 : count === 4 ? size * 0.23 : size * 0.27;
       const radius = fontPx * 0.72;
-      const margin = radius + 12;
+      const margin = radius + 20;
 
       if (key !== lastPartsKey) {
         const placed = [];
@@ -214,7 +283,7 @@
         const pos = lastPlacedParts[i] || { x: size * 0.5, y: size * 0.5, rot: 0 };
         const leftPct = (pos.x / size) * 100;
         const topPct = (pos.y / size) * 100;
-        return `<div class="part" style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;--part-size:${fontPx.toFixed(1)}px;--rot:${pos.rot.toFixed(1)}deg;z-index:${10 + i};">${p}</div>`;
+        return `<div class="part" style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;--part-size:calc(var(--sq, 600px) * ${(fontPx / size).toFixed(3)});--rot:${pos.rot.toFixed(1)}deg;z-index:${10 + i};">${p}</div>`;
       }).join("");
     }
 
@@ -232,7 +301,7 @@
       const url = base.toString();
       const el = document.getElementById("qrcode");
       el.innerHTML = "";
-      new QRCode(el, { text: url, width: 140, height: 140 });
+      new QRCode(el, { text: url, width: 170, height: 170 });
       document.getElementById("joinUrlText").textContent = url;
     }
 
@@ -347,9 +416,15 @@
         }
         const parts = st.parts || [];
         document.getElementById("roundInfo").textContent = `第 ${st.round || 0} / ${st.totalRounds || 0} 題`;
-        document.getElementById("phaseBadge").textContent = `狀態：${currentPhase.toUpperCase()}`;
+        const phaseLabels = { lobby: "等待出題", writing: "作答中", locked: "已鎖筆", revealed: "公布答案" };
+        const badge = document.getElementById("phaseBadge");
+        badge.textContent = phaseLabels[currentPhase] || currentPhase;
+        badge.dataset.phase = currentPhase;
         renderScatteredParts(parts, st.round || 0);
-        document.getElementById("answerBanner").textContent = currentPhase === "revealed" ? `正解：${st.answer}` : "";
+        const isRevealed = currentPhase === "revealed";
+        lastAnswer = isRevealed ? (st.answer || "") : "";
+        document.getElementById("partsStage").classList.toggle("dim", isRevealed && !!lastAnswer);
+        fitAnswer();
         endsAt = st.endsAt || 0;
         startTicker();
         if (prevPhase !== currentPhase) {
@@ -363,9 +438,12 @@
     function startTicker() {
       clearInterval(timerId);
       timerId = setInterval(async () => {
-        if (!endsAt) { document.getElementById("timerText").textContent = "--"; return; }
+        const timerEl = document.getElementById("timerText");
+        if (!endsAt) { timerEl.textContent = "--"; timerEl.classList.remove("urgent"); return; }
         const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-        document.getElementById("timerText").textContent = `${left}s`;
+        timerEl.textContent = left;
+        timerEl.classList.toggle("long", left >= 100);
+        timerEl.classList.toggle("urgent", currentPhase === "writing" && left <= 5);
         if (left === 0 && currentPhase === "writing" && !isLocking) {
           isLocking = true;
           try { await setPhase("locked"); } finally { isLocking = false; }
@@ -414,6 +492,41 @@
       }
     }
 
+    // 題目格大小：取中間區域能放下的最大正方形
+    function sizeSquare() {
+      const b = document.querySelector(".board");
+      if (!b) return;
+      const side = Math.floor(Math.min(b.clientWidth, b.clientHeight));
+      if (side > 0) document.documentElement.style.setProperty("--sq", side + "px");
+    }
+
+    // 學生作答區：依人數自動排欄，讓所有人都顯示在同一屏
+    function layoutGrid() {
+      const grid = document.getElementById("playersGrid");
+      const n = grid.children.length;
+      if (!n) return;
+      const pad = parseFloat(getComputedStyle(grid).paddingLeft) || 10, gap = 10;
+      const W = grid.clientWidth - pad * 2, H = grid.clientHeight - pad * 2;
+      if (W <= 0 || H <= 0) return;
+      const fsOf = w => Math.max(11, Math.min(19, w * 0.1));
+      const cardH = w => w + 8 + fsOf(w) * 1.4;
+      const maxW = 300, minW = 52;
+      const startCols = Math.max(1, Math.ceil((W + gap) / (maxW + gap)));
+      let best = null;
+      for (let cols = startCols; cols <= Math.max(n, startCols); cols++) {
+        const w = (W - gap * (cols - 1)) / cols;
+        if (w < minW) break;
+        const rows = Math.ceil(n / cols);
+        if (rows * cardH(w) + gap * (rows - 1) <= H) { best = { cols, w }; break; }
+      }
+      if (!best) {
+        const cols = Math.max(1, Math.floor((W + gap) / (minW + gap)));
+        best = { cols, w: (W - gap * (cols - 1)) / cols };
+      }
+      grid.style.setProperty("--cols", best.cols);
+      grid.style.setProperty("--seat-fs", fsOf(best.w).toFixed(1) + "px");
+    }
+
     function renderGrid() {
       const grid = document.getElementById("playersGrid");
       const keys = Object.keys(playersData).sort();
@@ -423,26 +536,27 @@
         const p = playersData[k];
         const hasStrokes = Array.isArray(p.strokes) && p.strokes.some(s => Array.isArray(s) && s.length > 0);
         const card = document.createElement("div");
-        card.className = "seat-card" + (visible && correctMap[k] ? " correct" : "") + (!visible ? " hidden-answer" : "");
+        card.className = "seat-card" + (visible && correctMap[k] ? " correct" : "") + (!visible ? " hidden-answer" : "") + (!visible && hasStrokes ? " answered" : "");
         const badgeText = visible
-          ? (correctMap[k] ? "✅" : "得分:" + (scoresMap[k] || 0))
-          : (hasStrokes ? "✍️ 已作答" : "等待中");
-        card.innerHTML = `<div class="seat-head"><span>${p.seat || k}號</span><span>${badgeText}</span></div>`;
+          ? (correctMap[k] ? "✅" : (scoresMap[k] || 0) + "分")
+          : (hasStrokes ? "✍️已答" : "等待");
+        card.innerHTML = `<div class="seat-head"><span>${p.seat || k}號</span><span class="badge">${badgeText}</span></div>`;
         if (visible) {
           const canvas = document.createElement("canvas");
-          canvas.width = 240;
-          canvas.height = 240;
+          canvas.width = 360;
+          canvas.height = 360;
           drawStrokes(canvas, p.strokes);
           card.appendChild(canvas);
           card.onclick = () => openZoom(k, p);
         } else {
           const mask = document.createElement("div");
           mask.className = "seat-mask";
-          mask.textContent = hasStrokes ? "鎖定後顯示作答" : "尚未送出筆畫";
+          mask.textContent = hasStrokes ? "鎖筆後顯示" : "尚未作答";
           card.appendChild(mask);
         }
         grid.appendChild(card);
       }
+      layoutGrid();
     }
 
     function openZoom(key, p) {
@@ -482,13 +596,14 @@
       alert("已送出結算至試算表作答紀錄！");
     };
 
-    window.addEventListener("resize", () => {
-      if (!lastPartsKey) return;
-      const parts = lastPartsKey.split("|")[1]?.split(",").filter(Boolean) || [];
-      const roundNum = Number(lastPartsKey.split("|")[0]) || 0;
-      lastPartsKey = "";
-      renderScatteredParts(parts, roundNum);
-    });
+    function refit() { sizeSquare(); layoutGrid(); }
+    window.addEventListener("resize", refit);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(refit);
+      ro.observe(document.querySelector(".board"));
+      ro.observe(document.getElementById("playersGrid"));
+    }
+    refit();
 
     document.getElementById("roomInput").addEventListener("change", renderQr);
     renderQr();
