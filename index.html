@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>字有乾坤｜大屏幕主控</title>
+  <title>字有乾坤 × 字字珠璣｜大屏幕主控</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -27,31 +27,38 @@
     button.ghost { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
     button:disabled { opacity: 0.35; cursor: not-allowed; }
     input, select {
-      height: 42px; padding: 0 10px; font-size: 1.1rem; font-weight: 700; color: var(--ink);
+      height: 42px; padding: 0 10px; font-size: 1.05rem; font-weight: 700; color: var(--ink);
       background: #fff; border: 2px solid var(--line); border-radius: 10px;
     }
     input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #1d6fe0; outline-offset: 2px; }
 
-    /* ---------- 最上方一排：設定＋出題 ---------- */
     .top {
-      display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between;
+      display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between;
       background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px; flex: 0 0 auto;
     }
     .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-    .brand strong { font-size: 1.4rem; font-weight: 900; letter-spacing: 0.04em; }
+    .brand strong { font-size: 1.35rem; font-weight: 900; letter-spacing: 0.04em; }
     #connStatus { font-size: 0.95rem; font-weight: 700; color: var(--red-dark); }
     .setup { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
-    .field { display: flex; align-items: center; gap: 6px; font-size: 1rem; font-weight: 700; color: var(--muted); }
-    #startRoundBtn { min-height: 50px; padding: 0 26px; font-size: 1.3rem; }
+    .field { display: flex; align-items: center; gap: 6px; font-size: 0.98rem; font-weight: 700; color: var(--muted); }
+    #startRoundBtn { min-height: 50px; padding: 0 24px; font-size: 1.25rem; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .fold-btn { min-height: 44px; padding: 0 12px; font-size: 1rem; }
+    /* 摺疊後：只剩一條細列（狀態＋出題＋全螢幕＋展開） */
+    .top.folded { padding: 2px 10px; gap: 4px 10px; }
+    .top.folded .setup-fields { display: none; }
+    .top.folded .brand strong { font-size: 1rem; }
+    .top.folded #connStatus { font-size: 0.85rem; }
+    .top.folded button, .top.folded #startRoundBtn { min-height: 34px; padding: 0 12px; font-size: 1rem; }
 
-    /* ---------- 三欄：左（QR＋倒數）｜中（題目格＋按鈕）｜右（學生作答） ---------- */
     .stage {
       flex: 1 1 auto; min-height: 0;
       display: grid; grid-template-columns: clamp(210px, 14vw, 280px) minmax(0, 1fr) clamp(320px, 32vw, 620px);
       grid-template-rows: minmax(0, 1fr); gap: 12px;
     }
 
-    /* 左：QR code 與倒數 */
+    .stage.side-folded { grid-template-columns: clamp(210px, 14vw, 280px) minmax(0, 1fr) 56px; }
+
     .rail {
       min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 10px;
       background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 14px;
@@ -73,7 +80,6 @@
     #timerText.urgent { color: var(--red); }
     .clock .unit { font-size: clamp(1.2rem, 2.6vh, 2rem); font-weight: 900; color: var(--muted); }
 
-    /* 中：題目格＋按鈕 */
     .center { min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .board { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .scatter-square {
@@ -81,9 +87,11 @@
       width: var(--sq, min(60vh, 100%)); height: var(--sq, min(60vh, 100%));
       background: #fff; border: 5px solid var(--ink); border-radius: 8px; overflow: hidden;
     }
-    .scatter-square::before, .scatter-square::after { content: ""; position: absolute; pointer-events: none; z-index: 0; }
-    .scatter-square::before { left: 50%; top: 14px; bottom: 14px; border-left: 3px dashed var(--guide); transform: translateX(-1.5px); }
-    .scatter-square::after  { top: 50%; left: 14px; right: 14px; border-top: 3px dashed var(--guide); transform: translateY(-1.5px); }
+
+    /* 字有乾坤：散落部件 */
+    .scatter-square.mode-qiankun::before, .scatter-square.mode-qiankun::after { content: ""; position: absolute; pointer-events: none; z-index: 0; }
+    .scatter-square.mode-qiankun::before { left: 50%; top: 14px; bottom: 14px; border-left: 3px dashed var(--guide); transform: translateX(-1.5px); }
+    .scatter-square.mode-qiankun::after  { top: 50%; left: 14px; right: 14px; border-top: 3px dashed var(--guide); transform: translateY(-1.5px); }
     .parts-layer { position: absolute; inset: 0; z-index: 1; transition: opacity 0.25s; }
     .parts-layer.dim { opacity: 0.08; }
     .part {
@@ -91,9 +99,83 @@
       color: var(--ink); font-size: var(--part-size, 5.2rem); line-height: 1; font-weight: 900;
       user-select: none; white-space: nowrap;
     }
+
+    /* 字字珠璣：7x7 十字交叉盤（上下左右各 3 格，中心紅框） */
+    .cross-layer { position: absolute; inset: 0; z-index: 2; display: none; }
+    .scatter-square.mode-zhuji { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+    .scatter-square.mode-zhuji .cross-layer { display: block; }
+    .scatter-square.mode-zhuji .parts-layer { display: none; }
+    .cross-grid {
+      --sp: calc(var(--sq, 600px) * 0.006);
+      position: absolute; inset: 0;
+      display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr);
+      gap: calc(var(--sq, 600px) * 0.008);
+    }
+    .cross-cell {
+      border-radius: calc(var(--sq, 600px) * 0.012); display: flex; align-items: center; justify-content: center;
+      font-size: calc(var(--sq, 600px) * 0.098); font-weight: 900; line-height: 1;
+    }
+    /* 提示與說明放進十字四角的空位，不再另佔空間 */
+    .cross-hint {
+      position: absolute; left: 0; top: 0; width: calc(var(--sq, 600px) * 0.42); max-height: calc(var(--sq, 600px) * 0.42);
+      overflow: hidden; padding: 0.45em 0.7em; border: 3px solid #e3b341; border-radius: 14px; background: #fff8e1;
+      font-size: calc(var(--sq, 600px) * 0.04); font-weight: 900; line-height: 1.4; color: var(--ink);
+    }
+    .cross-hint:empty { display: none; }
+    .cross-meta { position: absolute; left: 0; bottom: 0; max-width: calc(var(--sq, 600px) * 0.4); font-size: calc(var(--sq, 600px) * 0.02); font-weight: 700; color: var(--muted); }
+    .cross-cell.empty { background: transparent; border: 0; }
+    .cross-cell.arm   { background: #ffffff; border: 2px solid var(--line); color: var(--ink); }
+    .cross-cell.char  { background: #f6f8fb; border: 2.5px solid var(--ink); color: var(--ink); }
+    .cross-cell.blank {
+      background: #fff3f2; border: 6px solid var(--red); color: var(--jade);
+      box-shadow: inset 0 0 0 2px #fff;
+    }
+    .cross-cell.blank.revealed { background: #e8f6ef; border-color: var(--jade); }
+
+    /* 跨中心詞組特別框線（如「大逆不道」） */
+    .cross-cell.span-h {
+      box-shadow: inset 0 var(--sp) 0 #1d6fe0, inset 0 calc(var(--sp) * -1) 0 #1d6fe0;
+      background: #eef5ff;
+    }
+    .cross-cell.span-h.span-start {
+      border-left: calc(var(--sp) * 1.4) solid #1d6fe0;
+      border-top-left-radius: calc(var(--sq, 600px) * 0.016);
+      border-bottom-left-radius: calc(var(--sq, 600px) * 0.016);
+    }
+    .cross-cell.span-h.span-end {
+      border-right: calc(var(--sp) * 1.4) solid #1d6fe0;
+      border-top-right-radius: calc(var(--sq, 600px) * 0.016);
+      border-bottom-right-radius: calc(var(--sq, 600px) * 0.016);
+    }
+    .cross-cell.span-v {
+      box-shadow: inset var(--sp) 0 0 #7c3aed, inset calc(var(--sp) * -1) 0 0 #7c3aed;
+      background: #f5f3ff;
+    }
+    .cross-cell.span-v.span-start {
+      border-top: calc(var(--sp) * 1.4) solid #7c3aed;
+      border-top-left-radius: calc(var(--sq, 600px) * 0.016);
+      border-top-right-radius: calc(var(--sq, 600px) * 0.016);
+    }
+    .cross-cell.span-v.span-end {
+      border-bottom: calc(var(--sp) * 1.4) solid #7c3aed;
+      border-bottom-left-radius: calc(var(--sq, 600px) * 0.016);
+      border-bottom-right-radius: calc(var(--sq, 600px) * 0.016);
+    }
+    .cross-cell.blank.span-h,
+    .cross-cell.blank.span-v {
+      background: #fff3f2;
+      border-color: var(--red);
+    }
+    .cross-cell.blank.revealed {
+      background: #e8f6ef;
+      border-color: var(--jade);
+    }
+
+
     .answer-big {
       position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center;
       color: var(--jade); font-weight: 900; line-height: 1; pointer-events: none; user-select: none;
+      background: rgba(255, 255, 255, 0.72);
     }
     .answer-big.show { display: flex; }
 
@@ -101,11 +183,20 @@
     .controls .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .controls button { width: 100%; min-height: clamp(46px, 6.5vh, 64px); font-size: clamp(1.1rem, 2.3vh, 1.5rem); }
 
-    /* 右：學生作答結果 */
+    .side {
+      min-height: 0; min-width: 0; display: flex; flex-direction: column;
+      background: var(--paper); border: 2px solid var(--line); border-radius: 12px; overflow: hidden;
+    }
+    .side-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 14px; border-bottom: 2px solid var(--line); }
+    #sideCount { font-size: 1.1rem; font-weight: 900; }
+    .side-head button { min-height: 38px; padding: 0 12px; font-size: 1rem; }
+    .side.folded { cursor: pointer; }
+    .side.folded .side-head { flex: 1 1 auto; flex-direction: column; justify-content: flex-start; padding: 8px 4px; border-bottom: 0; }
+    .side.folded #sideCount { writing-mode: vertical-rl; letter-spacing: 0.15em; font-size: 1.15rem; margin-top: 8px; }
+    .side.folded .grid { display: none; }
     .grid {
-      min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px;
+      flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px;
       display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-auto-rows: max-content; gap: 10px; align-content: start;
-      background: var(--paper); border: 2px solid var(--line); border-radius: 12px;
       --seat-fs: 15px;
     }
     .grid:empty::before {
@@ -113,10 +204,9 @@
       font-size: 1.2rem; font-weight: 700; color: var(--muted);
     }
     .seat-card {
-      min-width: 0; background: #fff; color: var(--ink); border: 3px solid var(--line); border-radius: 8px;
+      position: relative; min-width: 0; background: #fff; color: var(--ink); border: 3px solid var(--line); border-radius: 8px;
       padding: 5px 6px 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; overflow: hidden;
     }
-    .seat-card { position: relative; }
     .seat-card.hidden-answer { cursor: default; }
     .seat-card.correct::after {
       content: "✓"; position: absolute; right: 8%; bottom: 8%; width: 38%; aspect-ratio: 1 / 1; border-radius: 50%;
@@ -142,9 +232,11 @@
     dialog strong { font-size: 1.8rem; font-weight: 900; }
     dialog canvas { width: 100%; aspect-ratio: 1 / 1; border: 3px solid var(--ink); border-radius: 8px; display: block; }
 
-    /* 直式螢幕：上方 QR＋倒數、中間題目格、下方學生 */
     @media (max-aspect-ratio: 1/1) {
       .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) 26vh; }
+      .stage.side-folded { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) 52px; }
+      .side.folded .side-head { flex-direction: row; justify-content: space-between; padding: 6px 12px; }
+      .side.folded #sideCount { writing-mode: horizontal-tb; margin-top: 0; }
       .rail { flex-direction: row; justify-content: space-around; }
       .clock { flex: 0 0 auto; }
       .join { margin-top: 0; }
@@ -152,21 +244,39 @@
   </style>
 </head>
 <body>
-  <div class="top">
+  <div class="top" id="topBar">
     <div class="brand">
-      <strong>字有乾坤｜大屏幕</strong>
+      <strong id="brandTitle">字有乾坤｜大屏幕</strong>
       <span id="connStatus">尚未載入題庫</span>
     </div>
-    <div class="setup">
-      <label class="field">房號 <input id="roomInput" value="5A" style="width:76px;" /></label>
+    <div class="setup setup-fields">
+      <label class="field">模式
+        <select id="gameModeSelect">
+          <option value="qiankun">字有乾坤（部件）</option>
+          <option value="zhuji">字字珠璣（十字）</option>
+        </select>
+      </label>
+      <label class="field">詞數
+        <select id="wordCountSelect">
+          <option value="random" selected>隨機 2～4</option>
+          <option value="2">固定 2 詞</option>
+          <option value="3">固定 3 詞</option>
+          <option value="4">固定 4 詞</option>
+        </select>
+      </label>
+      <label class="field">房號 <input id="roomInput" value="5A" style="width:72px;" /></label>
       <label class="field">課次 <select id="lessonSelect"><option value="">課次</option></select></label>
-      <label class="field">秒數 <input id="secInput" type="number" value="25" min="5" max="120" style="width:76px;" /></label>
+      <label class="field">秒數 <input id="secInput" type="number" value="25" min="5" max="120" style="width:72px;" /></label>
       <button class="ghost" onclick="loadBankAndRoom()">載入題庫並建房</button>
+    </div>
+    <div class="top-actions">
       <button class="red" id="startRoundBtn" onclick="startRound()" disabled>出題／開始倒數</button>
+      <button class="ghost fold-btn" id="fullscreenBtn" title="全螢幕">⛶ 全螢幕</button>
+      <button class="ghost fold-btn" id="topFoldBtn" title="摺疊／展開上排">▲ 摺疊</button>
     </div>
   </div>
 
-  <div class="stage">
+  <div class="stage" id="stage">
     <aside class="rail">
       <span id="roundInfo">第 0 / 0 題</span>
       <span id="phaseBadge" data-phase="lobby">等待出題</span>
@@ -180,8 +290,13 @@
 
     <div class="center">
       <div class="board">
-        <div class="scatter-square">
+        <div class="scatter-square mode-qiankun" id="boardSquare">
           <div class="parts-layer" id="partsStage"></div>
+          <div class="cross-layer" id="crossStage">
+            <div class="cross-meta" id="crossMeta"></div>
+            <div class="cross-grid" id="crossGrid"></div>
+            <div class="cross-hint" id="crossHint"></div>
+          </div>
           <div class="answer-big" id="answerBanner"></div>
         </div>
       </div>
@@ -197,7 +312,13 @@
       </div>
     </div>
 
-    <div class="grid" id="playersGrid"></div>
+    <div class="side" id="sidePanel">
+      <div class="side-head" id="sideHead">
+        <span id="sideCount">學生作答</span>
+        <button class="ghost" id="sideFoldBtn" title="摺疊／展開學生作答">收合 ▶</button>
+      </div>
+      <div class="grid" id="playersGrid"></div>
+    </div>
   </div>
 
   <dialog id="zoomDialog">
@@ -215,35 +336,60 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbyn3mN1GGhnMM1hjzZKrh5VoL2JfRP34lt6Pf8bH244ABYpfX5DYmaB6Bw-NtySBsHL/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxVIebXLiAwoxttABgg532GymanwUGR9UQOsDqrfH87csi1ojfX74qHK6Sfe2QcUC8w/exec";
     const DB_URL  = "https://ziyouqiankun-5a-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     const db = getDatabase(initializeApp({ databaseURL: DB_URL }));
+    let gameMode = "qiankun";
     let lessons = [], deck = [], roundIdx = -1, endsAt = 0, timerId = null;
     let playersData = {}, correctMap = {}, scoresMap = {}, roundCredits = {}, zoomedSeat = null;
     let currentPhase = "lobby", activeLesson = "", isLocking = false;
     let unsubPlayers = null, unsubState = null, listeningRoomId = "";
-    let lastPartsKey = "", lastPlacedParts = [], lastAnswer = "";
+    let lastPartsKey = "", lastPlacedParts = [], lastAnswer = "", lastCross = null;
 
-    // 公布答案：把正解放大顯示在田字格中央
-    function fitAnswer() {
-      const ab = document.getElementById("answerBanner");
-      const box = document.getElementById("partsStage");
-      ab.textContent = lastAnswer;
-      ab.classList.toggle("show", !!lastAnswer);
-      if (lastAnswer) {
-        const n = Array.from(lastAnswer).length;
-        ab.style.fontSize = `calc(var(--sq, 600px) * ${(n > 1 ? 0.8 / n : 0.78).toFixed(3)})`;
-      }
+    // 上排／學生作答區摺疊
+    function setTopFolded(f) {
+      document.getElementById("topBar").classList.toggle("folded", f);
+      document.getElementById("topFoldBtn").textContent = f ? "▼ 設定" : "▲ 摺疊";
+    }
+    function setSideFolded(f) {
+      document.getElementById("stage").classList.toggle("side-folded", f);
+      document.getElementById("sidePanel").classList.toggle("folded", f);
+      document.getElementById("sideFoldBtn").textContent = f ? "◀" : "收合 ▶";
+    }
+    function isSideFolded() { return document.getElementById("sidePanel").classList.contains("folded"); }
+
+    // 全螢幕
+    const fsEl = document.documentElement;
+    const fsRequest = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+    const fsExit = document.exitFullscreen || document.webkitExitFullscreen;
+    const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    function syncFullscreenBtn() {
+      document.getElementById("fullscreenBtn").textContent = isFullscreen() ? "✕ 離開全螢幕" : "⛶ 全螢幕";
     }
 
     function isAnswersVisible() {
       return currentPhase === "locked" || currentPhase === "revealed";
     }
 
+    function fitAnswer() {
+      const ab = document.getElementById("answerBanner");
+      const isRevealed = currentPhase === "revealed";
+      if (gameMode === "zhuji") {
+        ab.classList.remove("show");
+        if (lastCross) renderCrossBoard(lastCross, isRevealed);
+        return;
+      }
+      ab.textContent = isRevealed ? lastAnswer : "";
+      ab.classList.toggle("show", isRevealed && !!lastAnswer);
+      if (isRevealed && lastAnswer) {
+        const n = Array.from(lastAnswer).length;
+        ab.style.fontSize = `calc(var(--sq, 600px) * ${(n > 1 ? 0.72 / n : 0.68).toFixed(3)})`;
+      }
+    }
+
     function renderScatteredParts(parts, roundNum) {
       const stage = document.getElementById("partsStage");
-      if (!stage) return;
       const list = Array.isArray(parts) ? parts : [];
       const key = `${roundNum}|${list.join(",")}`;
       if (!list.length) {
@@ -252,13 +398,9 @@
         lastPlacedParts = [];
         return;
       }
-
-      const size = 1000;
-      const count = list.length;
+      const size = 1000, count = list.length;
       const fontPx = count >= 5 ? size * 0.19 : count === 4 ? size * 0.23 : size * 0.27;
-      const radius = fontPx * 0.72;
-      const margin = radius + 20;
-
+      const radius = fontPx * 0.72, margin = radius + 20;
       if (key !== lastPartsKey) {
         const placed = [];
         for (let i = 0; i < count; i++) {
@@ -267,30 +409,244 @@
           for (let attempt = 0; attempt < 45; attempt++) {
             const x = margin + Math.random() * Math.max(20, size - margin * 2);
             const y = margin + Math.random() * Math.max(20, size - margin * 2);
-            const minDist = placed.length
-              ? Math.min(...placed.map(p => Math.hypot(p.x - x, p.y - y)))
-              : size;
-            if (minDist >= radius * 1.8) {
-              best = { x, y, rot: (Math.random() - 0.5) * 26 };
-              break;
-            }
-            if (minDist > bestScore) {
-              bestScore = minDist;
-              best = { x, y, rot: (Math.random() - 0.5) * 22 };
-            }
+            const minDist = placed.length ? Math.min(...placed.map(p => Math.hypot(p.x - x, p.y - y))) : size;
+            if (minDist >= radius * 1.8) { best = { x, y, rot: (Math.random() - 0.5) * 26 }; break; }
+            if (minDist > bestScore) { bestScore = minDist; best = { x, y, rot: (Math.random() - 0.5) * 22 }; }
           }
           placed.push(best);
         }
         lastPartsKey = key;
         lastPlacedParts = placed;
       }
-
       stage.innerHTML = list.map((p, i) => {
         const pos = lastPlacedParts[i] || { x: size * 0.5, y: size * 0.5, rot: 0 };
-        const leftPct = (pos.x / size) * 100;
-        const topPct = (pos.y / size) * 100;
-        return `<div class="part" style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;--part-size:calc(var(--sq, 600px) * ${(fontPx / size).toFixed(3)});--rot:${pos.rot.toFixed(1)}deg;z-index:${10 + i};">${p}</div>`;
+        return `<div class="part" style="left:${((pos.x / size) * 100).toFixed(1)}%;top:${((pos.y / size) * 100).toFixed(1)}%;--part-size:calc(var(--sq, 600px) * ${(fontPx / size).toFixed(3)});--rot:${pos.rot.toFixed(1)}deg;z-index:${10 + i};">${p}</div>`;
       }).join("");
+    }
+
+    // 7x7 十字盤（中心 [3,3]，上下左右各 3 格）
+    function createEmptyCrossGrid(ans = "") {
+      const center = 3;
+      return Array.from({ length: 7 }, (_, r) =>
+        Array.from({ length: 7 }, (_, c) => {
+          if (r === center && c === center) return { type: "blank", text: ans };
+          if (r === center || c === center) return { type: "arm", text: "" };
+          return null;
+        })
+      );
+    }
+
+    // 隨機 2～4 詞造詞交會；嚴格守住方向不反轉；跨中心詞組特別框起來
+    function buildCrossLayout(item, layoutType = 0) {
+      const ans = String(item?.char || "").trim();
+      const slots = item?.slots || {};
+      const rawWords = [
+        ...(slots.pos1 || []),
+        ...(slots.pos2 || []),
+        ...(slots.pos3 || []),
+        ...(slots.pos4 || []),
+      ].map(w => String(w || "").trim()).filter(Boolean);
+
+      const pool = shuffle(Array.from(new Set(rawWords.filter(w => Array.from(w).includes(ans)))));
+      const grid = createEmptyCrossGrid(ans);
+      const center = 3;
+
+      const modeSel = document.getElementById("wordCountSelect")?.value || "random";
+      const desiredCount = modeSel === "random"
+        ? (2 + Math.floor(Math.random() * 3)) // 2、3、4 隨機
+        : Math.min(4, Math.max(2, Number(modeSel) || 2));
+
+      const used = { up: false, down: false, left: false, right: false };
+      const spans = [];
+      const usedLabels = [];
+
+      const parsed = pool.map(word => {
+        const chars = Array.from(word);
+        const idx = chars.indexOf(ans);
+        return {
+          word,
+          chars,
+          idx,
+          before: chars.slice(0, idx),
+          after: chars.slice(idx + 1),
+          isSpan: idx > 0 && idx < chars.length - 1,
+        };
+      }).filter(p => p.idx >= 0);
+
+      for (const p of parsed) {
+        if (usedLabels.length >= desiredCount) break;
+
+        const fitsV = p.before.length <= center && p.after.length <= (6 - center);
+        const fitsH = p.before.length <= center && p.after.length <= (6 - center);
+
+        if (p.isSpan) {
+          const canH = fitsH && !used.left && !used.right;
+          const canV = fitsV && !used.up && !used.down;
+          const preferH = (layoutType + usedLabels.length) % 2 === 0;
+
+          if (preferH && canH) {
+            p.before.forEach((ch, i) => {
+              const c = center - (p.before.length - i);
+              grid[center][c] = { type: "char", text: ch, span: "h" };
+            });
+            p.after.forEach((ch, i) => {
+              const c = center + 1 + i;
+              grid[center][c] = { type: "char", text: ch, span: "h" };
+            });
+            grid[center][center] = { type: "blank", text: ans, span: "h" };
+            spans.push({ axis: "h", row: center, startCol: center - p.before.length, endCol: center + p.after.length });
+            used.left = true;
+            used.right = true;
+            usedLabels.push(`橫跨框：${p.word}`);
+            continue;
+          }
+          if (canV) {
+            p.before.forEach((ch, i) => {
+              const r = center - (p.before.length - i);
+              grid[r][center] = { type: "char", text: ch, span: "v" };
+            });
+            p.after.forEach((ch, i) => {
+              const r = center + 1 + i;
+              grid[r][center] = { type: "char", text: ch, span: "v" };
+            });
+            grid[center][center] = { type: "blank", text: ans, span: "v" };
+            spans.push({ axis: "v", col: center, startRow: center - p.before.length, endRow: center + p.after.length });
+            used.up = true;
+            used.down = true;
+            usedLabels.push(`直跨框：${p.word}`);
+            continue;
+          }
+          continue;
+        }
+
+        if (p.before.length > 0 && p.after.length === 0) {
+          if (!used.left && p.before.length <= center) {
+            p.before.forEach((ch, i) => {
+              const c = center - (p.before.length - i);
+              grid[center][c] = { type: "char", text: ch };
+            });
+            used.left = true;
+            usedLabels.push(`左→中：${p.word}`);
+            continue;
+          }
+          if (!used.up && p.before.length <= center) {
+            p.before.forEach((ch, i) => {
+              const r = center - (p.before.length - i);
+              grid[r][center] = { type: "char", text: ch };
+            });
+            used.up = true;
+            usedLabels.push(`上→中：${p.word}`);
+            continue;
+          }
+        } else if (p.after.length > 0 && p.before.length === 0) {
+          if (!used.right && p.after.length <= (6 - center)) {
+            p.after.forEach((ch, i) => {
+              const c = center + 1 + i;
+              grid[center][c] = { type: "char", text: ch };
+            });
+            used.right = true;
+            usedLabels.push(`中→右：${p.word}`);
+            continue;
+          }
+          if (!used.down && p.after.length <= (6 - center)) {
+            p.after.forEach((ch, i) => {
+              const r = center + 1 + i;
+              grid[r][center] = { type: "char", text: ch };
+            });
+            used.down = true;
+            usedLabels.push(`中→下：${p.word}`);
+            continue;
+          }
+        }
+      }
+
+      grid[center][center] = {
+        type: "blank",
+        text: ans,
+        span: grid[center][center]?.span || "",
+      };
+
+      const countNote = usedLabels.length < 2
+        ? `僅 ${usedLabels.length} 詞可對齊（未硬湊）`
+        : `${usedLabels.length} 詞交會`;
+
+      return {
+        char: ans,
+        hint: item?.hint || "",
+        modeLabel: usedLabels.length ? `${countNote}｜${usedLabels.join("、")}` : "詞彙不足，僅中心待猜",
+        countNote,
+        spans,
+        grid,
+      };
+    }
+
+    function renderCrossBoard(cross, revealAnswer = false) {
+      const metaEl = document.getElementById("crossMeta");
+      const gridEl = document.getElementById("crossGrid");
+      const hintEl = document.getElementById("crossHint");
+      const board = (cross && Array.isArray(cross.grid) && cross.grid.length === 7)
+        ? cross
+        : { modeLabel: "7×7 十字盤（中心紅框為答案）", hint: "", spans: [], grid: createEmptyCrossGrid(lastAnswer) };
+
+      // 說明裡會帶出完整詞語（含答案），公布答案前只顯示詞數
+      metaEl.textContent = revealAnswer
+        ? `顯示方式：${board.modeLabel || ""}`
+        : (board.countNote ? `顯示方式：${board.countNote}` : "");
+      hintEl.textContent = board.hint ? `提示：${board.hint}` : "";
+
+      const spans = Array.isArray(board.spans) ? board.spans : [];
+      const html = [];
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const cell = board.grid[r]?.[c];
+          let spanCls = "";
+          for (const sp of spans) {
+            if (sp.axis === "h" && r === sp.row && c >= sp.startCol && c <= sp.endCol) {
+              spanCls += " span-h";
+              if (c === sp.startCol) spanCls += " span-start";
+              if (c === sp.endCol) spanCls += " span-end";
+            }
+            if (sp.axis === "v" && c === sp.col && r >= sp.startRow && r <= sp.endRow) {
+              spanCls += " span-v";
+              if (r === sp.startRow) spanCls += " span-start";
+              if (r === sp.endRow) spanCls += " span-end";
+            }
+          }
+
+          if (!cell || cell.type === "empty") {
+            html.push(`<div class="cross-cell empty"></div>`);
+          } else if (cell.type === "blank") {
+            const text = revealAnswer ? (cell.text || lastAnswer || "✓") : "？";
+            html.push(`<div class="cross-cell blank${revealAnswer ? " revealed" : ""}${spanCls}">${text}</div>`);
+          } else if (cell.type === "arm") {
+            html.push(`<div class="cross-cell arm"></div>`);
+          } else {
+            html.push(`<div class="cross-cell char${spanCls}">${cell.text}</div>`);
+          }
+        }
+      }
+      gridEl.innerHTML = html.join("");
+    }
+
+    function normalizeZhujiLessons(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map(group => {
+        const items = (group.items || []).map(it => {
+          if (it.slots) return it;
+          const slots = { pos1: [], pos2: [], pos3: [], pos4: [] };
+          for (const [k, v] of Object.entries(it)) {
+            if (!v || typeof v !== "string") continue;
+            if (k.startsWith("第一位")) slots.pos1.push(v.trim());
+            else if (k.startsWith("第二位")) slots.pos2.push(v.trim());
+            else if (k.startsWith("第三位")) slots.pos3.push(v.trim());
+            else if (k.startsWith("第四位")) slots.pos4.push(v.trim());
+          }
+          if (!slots.pos1.length && it.front) slots.pos1.push(it.front);
+          if (!slots.pos2.length && it.back) slots.pos2.push(it.back);
+          return { char: it.char || it.answer || "", hint: it.hint || "", slots };
+        }).filter(x => x.char);
+        return { lesson: group.lesson, items };
+      }).filter(g => g.items.length);
     }
 
     function getRoomId() {
@@ -320,13 +676,23 @@
       return copy;
     }
 
+    function applyModeUI() {
+      const sq = document.getElementById("boardSquare");
+      sq.classList.toggle("mode-qiankun", gameMode === "qiankun");
+      sq.classList.toggle("mode-zhuji", gameMode === "zhuji");
+      document.getElementById("brandTitle").textContent =
+        gameMode === "zhuji" ? "字字珠璣｜大屏幕" : "字有乾坤｜大屏幕";
+      if (gameMode === "zhuji") {
+        renderCrossBoard(lastCross, currentPhase === "revealed");
+      }
+    }
+
     function applyLessonDeck(lessonValue) {
       const sel = document.getElementById("lessonSelect");
       const target = String(lessonValue ?? sel.value ?? "");
       const found = lessons.find(l => String(l.lesson) === target) || lessons[0];
       if (!found) {
-        activeLesson = "";
-        deck = [];
+        activeLesson = ""; deck = [];
         document.getElementById("startRoundBtn").disabled = true;
         document.getElementById("roundInfo").textContent = "第 0 / 0 題";
         return;
@@ -334,60 +700,54 @@
       activeLesson = String(found.lesson);
       sel.value = activeLesson;
       deck = shuffle(found.items || []);
-      roundIdx = -1;
-      correctMap = {};
-      scoresMap = {};
-      roundCredits = {};
+      roundIdx = -1; correctMap = {}; scoresMap = {}; roundCredits = {};
+      lastCross = null;
+      if (gameMode === "zhuji") renderCrossBoard(null, false);
       document.getElementById("startRoundBtn").disabled = deck.length === 0;
       document.getElementById("roundInfo").textContent = `第 0 / ${deck.length} 題`;
     }
 
     window.loadBankAndRoom = async function () {
+      gameMode = document.getElementById("gameModeSelect").value;
+      applyModeUI();
       renderQr();
       const status = document.getElementById("connStatus");
       status.textContent = "讀取題庫中...";
       const prevLesson = activeLesson || document.getElementById("lessonSelect").value;
+      const action = gameMode === "zhuji" ? "getZhujiQuestions" : "getQuestions";
       try {
-        const res = await fetch(`${GAS_URL}?action=getQuestions&t=${Date.now()}`, { redirect: "follow" });
+        const res = await fetch(`${GAS_URL}?action=${action}&t=${Date.now()}`, { redirect: "follow" });
         const text = await res.text();
-        let json;
-        try {
-          json = JSON.parse(text);
-        } catch {
-          throw new Error(`非 JSON 回應（前80字）：${text.slice(0, 80)}`);
-        }
+        const json = JSON.parse(text);
         if (!res.ok || (json.status && json.status !== "ok")) {
           throw new Error(json.message || `HTTP ${res.status}`);
         }
-
-        lessons = Array.isArray(json.data) ? json.data : [];
-        if (!lessons.length) throw new Error("題庫陣列為空，請確認工作表名稱為「部件拆解表」");
+        lessons = gameMode === "zhuji"
+          ? normalizeZhujiLessons(json.data || [])
+          : (Array.isArray(json.data) ? json.data : []);
+        if (!lessons.length) {
+          throw new Error(gameMode === "zhuji" ? "題庫為空，請確認 GAS 支援 getZhujiQuestions 與「字字珠璣」分頁" : "題庫陣列為空");
+        }
 
         const sel = document.getElementById("lessonSelect");
         sel.innerHTML = lessons.map(l => `<option value="${l.lesson}">第 ${l.lesson} 課 (${(l.items || []).length}字)</option>`).join("");
-
         const hasPrev = lessons.some(l => String(l.lesson) === String(prevLesson));
         applyLessonDeck(hasPrev ? prevLesson : lessons[0].lesson);
 
         sel.onchange = async () => {
           applyLessonDeck(sel.value);
-          try {
-            await update(roomRef("state"), {
-              phase: "lobby", round: 0, totalRounds: deck.length,
-              lesson: activeLesson, parts: [], answer: "", endsAt: 0
-            });
-          } catch (e) {
-            status.textContent = "切換課次寫入失敗：" + e.message;
-          }
+          await update(roomRef("state"), {
+            mode: gameMode, phase: "lobby", round: 0, totalRounds: deck.length,
+            lesson: activeLesson, parts: [], cross: null, answer: "", endsAt: 0
+          });
         };
 
         listenRoom();
-
         await set(roomRef("state"), {
-          phase: "lobby", round: 0, totalRounds: deck.length,
-          lesson: activeLesson, parts: [], answer: "", endsAt: 0
+          mode: gameMode, phase: "lobby", round: 0, totalRounds: deck.length,
+          lesson: activeLesson, parts: [], cross: null, answer: "", endsAt: 0
         });
-        status.textContent = `已連線｜第 ${activeLesson} 課共 ${deck.length} 題`;
+        status.textContent = `已連線｜${gameMode === "zhuji" ? "字字珠璣" : "字有乾坤"} 第 ${activeLesson} 課共 ${deck.length} 題`;
       } catch (e) {
         status.textContent = "題庫載入失敗：" + e.message;
         console.error(e);
@@ -412,29 +772,33 @@
         const st = snap.val() || {};
         const prevPhase = currentPhase;
         currentPhase = st.phase || "lobby";
-        if (st.lesson && lessons.some(l => String(l.lesson) === String(st.lesson))) {
-          const sel = document.getElementById("lessonSelect");
-          if (String(sel.value) !== String(st.lesson)) {
-            sel.value = String(st.lesson);
-          }
-          if (activeLesson !== String(st.lesson) && deck.length === 0) {
-            applyLessonDeck(st.lesson);
-          }
+        if (st.mode && st.mode !== gameMode) {
+          gameMode = st.mode;
+          document.getElementById("gameModeSelect").value = gameMode;
+          applyModeUI();
         }
-        const parts = st.parts || [];
         document.getElementById("roundInfo").textContent = `第 ${st.round || 0} / ${st.totalRounds || 0} 題`;
         const phaseLabels = { lobby: "等待出題", writing: "作答中", locked: "已鎖筆", revealed: "公布答案" };
         const badge = document.getElementById("phaseBadge");
         badge.textContent = phaseLabels[currentPhase] || currentPhase;
         badge.dataset.phase = currentPhase;
-        renderScatteredParts(parts, st.round || 0);
+
         const isRevealed = currentPhase === "revealed";
-        lastAnswer = isRevealed ? (st.answer || "") : "";
-        document.getElementById("partsStage").classList.toggle("dim", isRevealed && !!lastAnswer);
-        fitAnswer();
+        lastAnswer = st.answer || "";
+        if (gameMode === "zhuji") {
+          lastCross = st.cross || (st.answer ? buildCrossLayout({ char: st.answer, slots: {} }, (st.round || 1) - 1) : null);
+          renderCrossBoard(lastCross, isRevealed);
+          document.getElementById("answerBanner").classList.remove("show");
+        } else {
+          renderScatteredParts(st.parts || [], st.round || 0);
+          document.getElementById("partsStage").classList.toggle("dim", isRevealed && !!lastAnswer);
+          fitAnswer();
+        }
         endsAt = st.endsAt || 0;
         startTicker();
         if (prevPhase !== currentPhase) {
+          if (currentPhase === "writing") setSideFolded(true);
+          if (currentPhase === "locked") setSideFolded(false);
           renderGrid();
           const dlg = document.getElementById("zoomDialog");
           if (!isAnswersVisible() && dlg.open) dlg.close();
@@ -467,12 +831,25 @@
         const item = deck[roundIdx];
         const sec = Number(document.getElementById("secInput").value) || 25;
         await remove(roomRef("players"));
-        await update(roomRef("state"), {
-          phase: "writing", round: roundIdx + 1, totalRounds: deck.length,
+
+        const payload = {
+          mode: gameMode,
+          phase: "writing",
+          round: roundIdx + 1,
+          totalRounds: deck.length,
           lesson: activeLesson || document.getElementById("lessonSelect").value,
-          parts: shuffle(item.parts || []),
-          answer: item.char, endsAt: Date.now() + sec * 1000
-        });
+          answer: item.char,
+          endsAt: Date.now() + sec * 1000,
+        };
+        if (gameMode === "zhuji") {
+          const cross = buildCrossLayout(item, roundIdx);
+          payload.cross = cross;
+          payload.parts = [];
+        } else {
+          payload.parts = shuffle(item.parts || []);
+          payload.cross = null;
+        }
+        await update(roomRef("state"), payload);
         document.getElementById("lockBtn").disabled = false;
         document.getElementById("revealBtn").disabled = false;
       } catch (e) {
@@ -481,7 +858,6 @@
       }
     }
 
-    // 把本題打勾的同學加分（每題每人只會加一次）
     function commitRound() {
       if (roundIdx < 0) return;
       const credits = roundCredits[roundIdx] || (roundCredits[roundIdx] = {});
@@ -496,7 +872,7 @@
       const pending = correctMap[k] && !(roundCredits[roundIdx] && roundCredits[roundIdx][k]) ? 1 : 0;
       return (scoresMap[k] || 0) + pending;
     }
-    window.startRound = () => { commitRound(); return pushRound(roundIdx < 0 ? 0 : roundIdx); };
+    window.startRound = () => { commitRound(); setTopFolded(true); return pushRound(roundIdx < 0 ? 0 : roundIdx); };
     window.nextRound  = () => {
       commitRound();
       if (roundIdx >= deck.length - 1) {
@@ -522,7 +898,6 @@
       }
     }
 
-    // 題目格大小：取中間區域能放下的最大正方形
     function sizeSquare() {
       const b = document.querySelector(".board");
       if (!b) return;
@@ -530,7 +905,6 @@
       if (side > 0) document.documentElement.style.setProperty("--sq", side + "px");
     }
 
-    // 學生作答區：依人數自動排欄，讓所有人都顯示在同一屏
     function layoutGrid() {
       const grid = document.getElementById("playersGrid");
       const n = grid.children.length;
@@ -562,19 +936,18 @@
       const keys = Object.keys(playersData).sort();
       const visible = isAnswersVisible();
       grid.innerHTML = "";
+      const answeredN = keys.filter(k => Array.isArray(playersData[k].strokes) && playersData[k].strokes.some(st => Array.isArray(st) && st.length > 0)).length;
+      document.getElementById("sideCount").textContent = visible ? `學生作答（${keys.length}人）` : `學生作答 ${answeredN}/${keys.length}`;
       for (const k of keys) {
         const p = playersData[k];
         const hasStrokes = Array.isArray(p.strokes) && p.strokes.some(s => Array.isArray(s) && s.length > 0);
         const card = document.createElement("div");
         card.className = "seat-card" + (visible && correctMap[k] ? " correct" : "") + (!visible ? " hidden-answer" : "") + (!visible && hasStrokes ? " answered" : "");
-        const badgeText = visible
-          ? (correctMap[k] ? "✅ " : "") + totalOf(k) + "分"
-          : (hasStrokes ? "✍️已答" : "等待");
+        const badgeText = visible ? (correctMap[k] ? "✅ " : "") + totalOf(k) + "分" : (hasStrokes ? "✍️已答" : "等待");
         card.innerHTML = `<div class="seat-head"><span>${p.seat || k}號</span><span class="badge">${badgeText}</span>${visible ? '<button class="zoom-btn" title="放大">🔍</button>' : ""}</div>`;
         if (visible) {
           const canvas = document.createElement("canvas");
-          canvas.width = 360;
-          canvas.height = 360;
+          canvas.width = 360; canvas.height = 360;
           drawStrokes(canvas, p.strokes);
           card.appendChild(canvas);
           card.onclick = () => toggleCorrect(k);
@@ -590,7 +963,6 @@
       layoutGrid();
     }
 
-    // 點一下打勾，再點一下取消
     function toggleCorrect(k) {
       if (!isAnswersVisible()) return;
       correctMap[k] = !correctMap[k];
@@ -621,8 +993,33 @@
     }
     refit();
 
+    document.getElementById("topFoldBtn").onclick = () => setTopFolded(!document.getElementById("topBar").classList.contains("folded"));
+    document.getElementById("sideFoldBtn").onclick = e => { e.stopPropagation(); setSideFolded(!isSideFolded()); };
+    document.getElementById("sideHead").onclick = () => { if (isSideFolded()) setSideFolded(false); };
+
+    const fsBtn = document.getElementById("fullscreenBtn");
+    if (!fsRequest) {
+      fsBtn.style.display = "none";
+    } else {
+      fsBtn.onclick = async () => {
+        try {
+          if (isFullscreen()) await fsExit.call(document);
+          else await fsRequest.call(fsEl);
+        } catch (e) {
+          document.getElementById("connStatus").textContent = "這個瀏覽器不允許全螢幕";
+        }
+      };
+      document.addEventListener("fullscreenchange", syncFullscreenBtn);
+      document.addEventListener("webkitfullscreenchange", syncFullscreenBtn);
+    }
+
+    document.getElementById("gameModeSelect").addEventListener("change", () => {
+      gameMode = document.getElementById("gameModeSelect").value;
+      applyModeUI();
+    });
     document.getElementById("roomInput").addEventListener("change", renderQr);
     renderQr();
+    applyModeUI();
   </script>
 </body>
 </html>
