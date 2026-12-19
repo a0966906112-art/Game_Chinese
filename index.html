@@ -116,7 +116,14 @@
       min-width: 0; background: #fff; color: var(--ink); border: 3px solid var(--line); border-radius: 8px;
       padding: 5px 6px 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; overflow: hidden;
     }
+    .seat-card { position: relative; }
     .seat-card.hidden-answer { cursor: default; }
+    .seat-card.correct::after {
+      content: "✓"; position: absolute; right: 8%; bottom: 8%; width: 38%; aspect-ratio: 1 / 1; border-radius: 50%;
+      background: var(--jade); color: #fff; display: grid; place-items: center; font-weight: 900;
+      font-size: calc(var(--seat-fs) * 2.2); line-height: 1; pointer-events: none;
+    }
+    .zoom-btn { min-height: 0; padding: 0 2px; background: transparent; font-size: 1em; line-height: 1; color: inherit; }
     .seat-card.answered { border-color: var(--ink); }
     .seat-card.correct { border-color: var(--jade); background: #e8f6ef; }
     .seat-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-weight: 900; font-size: var(--seat-fs); line-height: 1.3; white-space: nowrap; }
@@ -156,7 +163,6 @@
       <label class="field">秒數 <input id="secInput" type="number" value="25" min="5" max="120" style="width:76px;" /></label>
       <button class="ghost" onclick="loadBankAndRoom()">載入題庫並建房</button>
       <button class="red" id="startRoundBtn" onclick="startRound()" disabled>出題／開始倒數</button>
-      <button class="ghost" onclick="saveToSheet()">結算存檔</button>
     </div>
   </div>
 
@@ -214,7 +220,7 @@
 
     const db = getDatabase(initializeApp({ databaseURL: DB_URL }));
     let lessons = [], deck = [], roundIdx = -1, endsAt = 0, timerId = null;
-    let playersData = {}, correctMap = {}, scoresMap = {}, zoomedSeat = null;
+    let playersData = {}, correctMap = {}, scoresMap = {}, roundCredits = {}, zoomedSeat = null;
     let currentPhase = "lobby", activeLesson = "", isLocking = false;
     let unsubPlayers = null, unsubState = null, listeningRoomId = "";
     let lastPartsKey = "", lastPlacedParts = [], lastAnswer = "";
@@ -331,6 +337,7 @@
       roundIdx = -1;
       correctMap = {};
       scoresMap = {};
+      roundCredits = {};
       document.getElementById("startRoundBtn").disabled = deck.length === 0;
       document.getElementById("roundInfo").textContent = `第 0 / ${deck.length} 題`;
     }
@@ -474,9 +481,32 @@
       }
     }
 
-    window.startRound = () => pushRound(roundIdx < 0 ? 0 : roundIdx);
-    window.nextRound  = () => pushRound(Math.min(deck.length - 1, roundIdx + 1));
-    window.prevRound  = () => pushRound(Math.max(0, roundIdx - 1));
+    // 把本題打勾的同學加分（每題每人只會加一次）
+    function commitRound() {
+      if (roundIdx < 0) return;
+      const credits = roundCredits[roundIdx] || (roundCredits[roundIdx] = {});
+      for (const k of Object.keys(correctMap)) {
+        if (correctMap[k] && !credits[k]) {
+          scoresMap[k] = (scoresMap[k] || 0) + 1;
+          credits[k] = true;
+        }
+      }
+    }
+    function totalOf(k) {
+      const pending = correctMap[k] && !(roundCredits[roundIdx] && roundCredits[roundIdx][k]) ? 1 : 0;
+      return (scoresMap[k] || 0) + pending;
+    }
+    window.startRound = () => { commitRound(); return pushRound(roundIdx < 0 ? 0 : roundIdx); };
+    window.nextRound  = () => {
+      commitRound();
+      if (roundIdx >= deck.length - 1) {
+        document.getElementById("connStatus").textContent = "已是最後一題，分數已加上";
+        renderGrid();
+        return;
+      }
+      return pushRound(roundIdx + 1);
+    };
+    window.prevRound  = () => { commitRound(); return pushRound(Math.max(0, roundIdx - 1)); };
     window.setPhase   = phase => update(roomRef("state"), { phase, ...(phase === "locked" ? { endsAt: Date.now() } : {}) });
 
     function drawStrokes(canvas, strokes) {
@@ -538,16 +568,17 @@
         const card = document.createElement("div");
         card.className = "seat-card" + (visible && correctMap[k] ? " correct" : "") + (!visible ? " hidden-answer" : "") + (!visible && hasStrokes ? " answered" : "");
         const badgeText = visible
-          ? (correctMap[k] ? "✅" : (scoresMap[k] || 0) + "分")
+          ? (correctMap[k] ? "✅ " : "") + totalOf(k) + "分"
           : (hasStrokes ? "✍️已答" : "等待");
-        card.innerHTML = `<div class="seat-head"><span>${p.seat || k}號</span><span class="badge">${badgeText}</span></div>`;
+        card.innerHTML = `<div class="seat-head"><span>${p.seat || k}號</span><span class="badge">${badgeText}</span>${visible ? '<button class="zoom-btn" title="放大">🔍</button>' : ""}</div>`;
         if (visible) {
           const canvas = document.createElement("canvas");
           canvas.width = 360;
           canvas.height = 360;
           drawStrokes(canvas, p.strokes);
           card.appendChild(canvas);
-          card.onclick = () => openZoom(k, p);
+          card.onclick = () => toggleCorrect(k);
+          card.querySelector(".zoom-btn").onclick = e => { e.stopPropagation(); openZoom(k, p); };
         } else {
           const mask = document.createElement("div");
           mask.className = "seat-mask";
@@ -559,6 +590,17 @@
       layoutGrid();
     }
 
+    // 點一下打勾，再點一下取消
+    function toggleCorrect(k) {
+      if (!isAnswersVisible()) return;
+      correctMap[k] = !correctMap[k];
+      renderGrid();
+      const dlg = document.getElementById("zoomDialog");
+      if (dlg.open && zoomedSeat === k) {
+        document.getElementById("toggleScoreBtn").textContent = correctMap[k] ? "取消答對" : "標記答對";
+      }
+    }
+
     function openZoom(key, p) {
       if (!isAnswersVisible()) return;
       zoomedSeat = key;
@@ -566,35 +608,9 @@
       drawStrokes(document.getElementById("zoomCanvas"), p.strokes);
       const btn = document.getElementById("toggleScoreBtn");
       btn.textContent = correctMap[key] ? "取消答對" : "標記答對";
-      btn.onclick = () => {
-        const nextCorrect = !correctMap[key];
-        correctMap[key] = nextCorrect;
-        scoresMap[key] = Math.max(0, (scoresMap[key] || 0) + (nextCorrect ? 1 : -1));
-        btn.textContent = nextCorrect ? "取消答對" : "標記答對";
-        renderGrid();
-      };
+      btn.onclick = () => toggleCorrect(key);
       document.getElementById("zoomDialog").showModal();
     }
-
-    window.saveToSheet = async function () {
-      const roomId = getRoomId();
-      const rows = Object.keys(scoresMap).map(k => ({ seat: k, correct: scoresMap[k] }));
-      const totalCorrect = rows.reduce((a, b) => a + b.correct, 0);
-      await fetch(GAS_URL, {
-        method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          room: roomId,
-          student: `大屏幕結算(${roomId})`,
-          lesson: activeLesson || document.getElementById("lessonSelect").value,
-          correctCount: totalCorrect,
-          totalCount: deck.length,
-          score: totalCorrect,
-          details: rows
-        })
-      });
-      alert("已送出結算至試算表作答紀錄！");
-    };
 
     function refit() { sizeSquare(); layoutGrid(); }
     window.addEventListener("resize", refit);
