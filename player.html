@@ -5,21 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>字有乾坤｜田字格</title>
   <style>
-    body { margin: 0; background: #f3f4f6; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: "Noto Sans TC", sans-serif; }
-    .bar { width: min(92vw, 420px); display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 10px; color: #111827; }
-    canvas {
-      width: min(92vw, 420px); height: min(92vw, 420px); background: #fff;
-      border: 3px solid #111827; border-radius: 14px; touch-action: none;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #f3f4f6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100dvh; padding: 14px;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    .bar {
+      width: 100%; max-width: 920px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; font-size: 1.05rem; margin-bottom: 12px; color: #111827;
+    }
+    /* 共用田字格底紋 */
+    .pad-canvas {
+      background: #fff;
+      border: 3px solid #111827; border-radius: 14px;
+      touch-action: none; display: block;
       background-image:
         linear-gradient(to right, transparent 49.5%, #cbd5e1 49.5%, #cbd5e1 50.5%, transparent 50.5%),
         linear-gradient(to bottom, transparent 49.5%, #cbd5e1 49.5%, #cbd5e1 50.5%, transparent 50.5%),
         linear-gradient(45deg, transparent 49.6%, rgba(203,213,225,0.45) 49.6%, rgba(203,213,225,0.45) 50.4%, transparent 50.4%),
         linear-gradient(-45deg, transparent 49.6%, rgba(203,213,225,0.45) 49.6%, rgba(203,213,225,0.45) 50.4%, transparent 50.4%);
     }
-    canvas.locked { opacity: 0.5; pointer-events: none; background-color: #e5e7eb; }
-    .actions { width: min(92vw, 420px); margin-top: 12px; display: flex; gap: 10px; }
-    button { flex: 1; padding: 12px; font-size: 1rem; font-weight: 700; border: 0; border-radius: 10px; background: #2563eb; color: #fff; }
-    button:disabled { background: #9ca3af; }
+    .pad-canvas.locked { opacity: 0.5; pointer-events: none; background-color: #e5e7eb; }
+
+    /* 單格模式（字有乾坤、字字珠璣） */
+    #singleWrap { display: flex; justify-content: center; width: 100%; }
+    #padSingle { width: min(92vw, 420px); height: min(92vw, 420px); }
+
+    /* 四格模式（四說新語） */
+    #quadWrap {
+      display: none; width: 100%; max-width: 920px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .quad-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .quad-item canvas { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; }
+    .quad-clear {
+      width: 100%; padding: 6px 0; font-size: 0.9rem; font-weight: 700;
+      border: 2px solid #cbd5e1; border-radius: 8px; background: #fff; color: #374151;
+    }
+    .quad-clear:disabled { opacity: 0.4; }
+
+    /* 平板直拿時自動改 2x2，讓每格更大好寫 */
+    @media (max-width: 640px) {
+      #quadWrap { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 440px; }
+    }
+
+    .actions { width: 100%; max-width: 420px; margin-top: 14px; display: flex; gap: 10px; }
+    .actions button {
+      flex: 1; padding: 12px; font-size: 1rem; font-weight: 700;
+      border: 0; border-radius: 10px; background: #2563eb; color: #fff;
+    }
+    .actions button:disabled { background: #9ca3af; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -27,9 +67,34 @@
     <span id="seatLabel">座號：--</span>
     <span id="statusLabel">等待出題...</span>
   </div>
-  <canvas id="pad" width="600" height="600"></canvas>
+
+  <!-- 單格模式 -->
+  <div id="singleWrap">
+    <canvas id="padSingle" class="pad-canvas" width="600" height="600"></canvas>
+  </div>
+
+  <!-- 四格模式（四說新語） -->
+  <div id="quadWrap">
+    <div class="quad-item">
+      <canvas class="pad-canvas" data-slot="0" width="400" height="400"></canvas>
+      <button class="quad-clear" data-clear-slot="0">清除第 1 字</button>
+    </div>
+    <div class="quad-item">
+      <canvas class="pad-canvas" data-slot="1" width="400" height="400"></canvas>
+      <button class="quad-clear" data-clear-slot="1">清除第 2 字</button>
+    </div>
+    <div class="quad-item">
+      <canvas class="pad-canvas" data-slot="2" width="400" height="400"></canvas>
+      <button class="quad-clear" data-clear-slot="2">清除第 3 字</button>
+    </div>
+    <div class="quad-item">
+      <canvas class="pad-canvas" data-slot="3" width="400" height="400"></canvas>
+      <button class="quad-clear" data-clear-slot="3">清除第 4 字</button>
+    </div>
+  </div>
+
   <div class="actions">
-    <button id="clearBtn" onclick="clearPad()">清除重寫</button>
+    <button id="clearBtn" onclick="clearAll()">全部清除重寫</button>
   </div>
 
   <script type="module">
@@ -45,48 +110,143 @@
     const seat = rawSeat.trim().padStart(2, "0");
     document.getElementById("seatLabel").textContent = `座號：${seat}`;
 
-    const canvas = document.getElementById("pad");
-    const ctx = canvas.getContext("2d");
-    ctx.lineWidth = 20; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111827";
-
-    let strokes = [], current = null, drawing = false, canWrite = false, lastRound = null, latestState = {};
     const playerRef = ref(db, `rooms/${roomId}/players/seat${seat}`);
     const stateRef  = ref(db, `rooms/${roomId}/state`);
 
-    function normPos(e) {
+    let mode = "qiankun";
+    let canWrite = false, lastRound = null, latestState = {};
+
+    // 單格狀態
+    const singleCanvas = document.getElementById("padSingle");
+    const singleCtx = singleCanvas.getContext("2d");
+    let strokes = [], singleDrawing = false, singleCurrent = null;
+
+    // 四格狀態
+    const quadCanvases = Array.from(document.querySelectorAll("#quadWrap canvas"));
+    const quadClearBtns = Array.from(document.querySelectorAll(".quad-clear"));
+    let slots = [[], [], [], []];
+    let activeSlot = -1, slotCurrent = null;
+
+    function normPos(canvas, e) {
       const r = canvas.getBoundingClientRect();
       return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
     }
-    function redraw() {
+
+    function drawList(ctx, canvas, list, lineW) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const s of strokes) {
-        if (!s.length) continue;
+      ctx.lineWidth = lineW;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#111827";
+      for (const s of list) {
+        if (!s || !s.length) continue;
         ctx.beginPath();
         ctx.moveTo(s[0].x * canvas.width, s[0].y * canvas.height);
-        for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x * canvas.width, s[i].y * canvas.height);
+        for (let i = 1; i < s.length; i++) {
+          ctx.lineTo(s[i].x * canvas.width, s[i].y * canvas.height);
+        }
         ctx.stroke();
       }
     }
-    function sync() { set(playerRef, { seat, strokes, updatedAt: Date.now() }); }
-    window.clearPad = () => { if (!canWrite) return; strokes = []; redraw(); sync(); };
 
-    canvas.addEventListener("pointerdown", e => {
+    function redrawSingle() { drawList(singleCtx, singleCanvas, strokes, 20); }
+    function redrawSlot(i) {
+      const c = quadCanvases[i];
+      if (!c) return;
+      drawList(c.getContext("2d"), c, slots[i], 16);
+    }
+    function redrawAllSlots() { for (let i = 0; i < 4; i++) redrawSlot(i); }
+
+    function sync() {
+      set(playerRef, {
+        seat,
+        mode,
+        strokes,
+        slots,
+        updatedAt: Date.now()
+      });
+    }
+
+    window.clearAll = () => {
       if (!canWrite) return;
-      drawing = true; current = [normPos(e)]; strokes.push(current);
+      strokes = [];
+      slots = [[], [], [], []];
+      redrawSingle();
+      redrawAllSlots();
+      sync();
+    };
+
+    // 單格事件
+    singleCanvas.addEventListener("pointerdown", e => {
+      if (!canWrite || mode === "sishuo") return;
+      singleDrawing = true;
+      singleCurrent = [normPos(singleCanvas, e)];
+      strokes.push(singleCurrent);
+      redrawSingle();
     });
-    canvas.addEventListener("pointermove", e => {
-      if (!drawing || !canWrite) return;
-      current.push(normPos(e)); redraw();
+    singleCanvas.addEventListener("pointermove", e => {
+      if (!singleDrawing || !canWrite) return;
+      singleCurrent.push(normPos(singleCanvas, e));
+      redrawSingle();
     });
-    const stop = () => { if (!drawing) return; drawing = false; current = null; sync(); };
-    canvas.addEventListener("pointerup", stop);
-    canvas.addEventListener("pointercancel", stop);
+    const stopSingle = () => {
+      if (!singleDrawing) return;
+      singleDrawing = false; singleCurrent = null;
+      sync();
+    };
+    singleCanvas.addEventListener("pointerup", stopSingle);
+    singleCanvas.addEventListener("pointercancel", stopSingle);
+
+    // 四格事件
+    quadCanvases.forEach((canvas, idx) => {
+      canvas.addEventListener("pointerdown", e => {
+        if (!canWrite || mode !== "sishuo") return;
+        activeSlot = idx;
+        slotCurrent = [normPos(canvas, e)];
+        slots[idx].push(slotCurrent);
+        redrawSlot(idx);
+      });
+      canvas.addEventListener("pointermove", e => {
+        if (activeSlot !== idx || !canWrite) return;
+        slotCurrent.push(normPos(canvas, e));
+        redrawSlot(idx);
+      });
+      const stopSlot = () => {
+        if (activeSlot !== idx) return;
+        activeSlot = -1; slotCurrent = null;
+        sync();
+      };
+      canvas.addEventListener("pointerup", stopSlot);
+      canvas.addEventListener("pointercancel", stopSlot);
+    });
+
+    quadClearBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        if (!canWrite) return;
+        slots[idx] = [];
+        redrawSlot(idx);
+        sync();
+      });
+    });
+
+    function applyModeLayout(nextMode) {
+      mode = nextMode || "qiankun";
+      const isQuad = mode === "sishuo";
+      document.getElementById("singleWrap").classList.toggle("hidden", isQuad);
+      document.getElementById("quadWrap").style.display = isQuad ? "grid" : "none";
+      document.getElementById("clearBtn").textContent = isQuad ? "全部清除重寫" : "清除重寫";
+    }
 
     function applyState(st) {
+      applyModeLayout(st?.mode || "qiankun");
       const expired = st?.endsAt && Date.now() >= st.endsAt;
       canWrite = st?.phase === "writing" && !expired;
-      canvas.classList.toggle("locked", !canWrite);
+
+      singleCanvas.classList.toggle("locked", !canWrite);
+      quadCanvases.forEach(c => c.classList.toggle("locked", !canWrite));
+      quadClearBtns.forEach(b => b.disabled = !canWrite);
       document.getElementById("clearBtn").disabled = !canWrite;
+
       const el = document.getElementById("statusLabel");
       if (canWrite) el.textContent = `作答中（剩 ${Math.max(0, Math.ceil((st.endsAt - Date.now()) / 1000))} 秒）`;
       else if (st?.phase === "revealed") el.textContent = "已公布答案，看大屏幕";
@@ -98,7 +258,10 @@
       latestState = snap.val() || {};
       if (latestState.round && latestState.round !== lastRound) {
         lastRound = latestState.round;
-        strokes = []; redraw();
+        strokes = [];
+        slots = [[], [], [], []];
+        redrawSingle();
+        redrawAllSlots();
       }
       applyState(latestState);
     });
