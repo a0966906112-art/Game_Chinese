@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>字有乾坤 × 字字珠璣｜大屏幕主控</title>
+  <title>字有乾坤 × 字字珠璣 × 四說新語｜大屏幕主控</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -41,10 +41,10 @@
     #connStatus { font-size: 0.95rem; font-weight: 700; color: var(--red-dark); }
     .setup { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
     .field { display: flex; align-items: center; gap: 6px; font-size: 0.98rem; font-weight: 700; color: var(--muted); }
+    .lesson-pick-btn { height: 42px; min-height: 42px; padding: 0 12px; font-size: 0.98rem; border-radius: 10px; }
     #startRoundBtn { min-height: 50px; padding: 0 24px; font-size: 1.25rem; }
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .fold-btn { min-height: 44px; padding: 0 12px; font-size: 1rem; }
-    /* 摺疊後：只剩一條細列（狀態＋出題＋全螢幕＋展開） */
     .top.folded { padding: 2px 10px; gap: 4px 10px; }
     .top.folded .setup-fields { display: none; }
     .top.folded .brand strong { font-size: 1rem; }
@@ -56,7 +56,6 @@
       display: grid; grid-template-columns: clamp(210px, 14vw, 280px) minmax(0, 1fr) clamp(320px, 32vw, 620px);
       grid-template-rows: minmax(0, 1fr); gap: 12px;
     }
-
     .stage.side-folded { grid-template-columns: clamp(210px, 14vw, 280px) minmax(0, 1fr) 56px; }
 
     .rail {
@@ -80,7 +79,7 @@
     #timerText.urgent { color: var(--red); }
     .clock .unit { font-size: clamp(1.2rem, 2.6vh, 2rem); font-weight: 900; color: var(--muted); }
 
-    .center { min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .center { min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .board { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .scatter-square {
       position: relative; flex: none;
@@ -96,11 +95,11 @@
     .parts-layer.dim { opacity: 0.08; }
     .part {
       position: absolute; transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-      color: var(--ink); font-size: var(--part-size, 5.2rem); line-height: 1; font-weight: 900;
+      color: var(--ink); font-size: var(--part-size, 6.2rem); line-height: 1; font-weight: 900;
       user-select: none; white-space: nowrap;
     }
 
-    /* 字字珠璣：7x7 十字交叉盤（上下左右各 3 格，中心紅框） */
+    /* 字字珠璣：7x7 十字交叉盤（不顯示提示） */
     .cross-layer { position: absolute; inset: 0; z-index: 2; display: none; }
     .scatter-square.mode-zhuji { background: transparent; border: 0; border-radius: 0; overflow: visible; }
     .scatter-square.mode-zhuji .cross-layer { display: block; }
@@ -109,30 +108,24 @@
       --sp: calc(var(--sq, 600px) * 0.006);
       position: absolute; inset: 0;
       display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr);
-      gap: calc(var(--sq, 600px) * 0.008);
+      gap: calc(var(--sq, 600px) * 0.006);
     }
     .cross-cell {
       border-radius: calc(var(--sq, 600px) * 0.012); display: flex; align-items: center; justify-content: center;
-      font-size: calc(var(--sq, 600px) * 0.098); font-weight: 900; line-height: 1;
+      font-size: calc(var(--sq, 600px) * 0.114); font-weight: 900; line-height: 1;
     }
-    /* 提示與說明放進十字四角的空位，不再另佔空間 */
-    .cross-hint {
-      position: absolute; left: 0; top: 0; width: calc(var(--sq, 600px) * 0.42); max-height: calc(var(--sq, 600px) * 0.42);
-      overflow: hidden; padding: 0.45em 0.7em; border: 3px solid #e3b341; border-radius: 14px; background: #fff8e1;
-      font-size: calc(var(--sq, 600px) * 0.04); font-weight: 900; line-height: 1.4; color: var(--ink);
-    }
-    .cross-hint:empty { display: none; }
-    .cross-meta { position: absolute; left: 0; bottom: 0; max-width: calc(var(--sq, 600px) * 0.4); font-size: calc(var(--sq, 600px) * 0.02); font-weight: 700; color: var(--muted); }
+    .cross-hint { display: none; }
+    .cross-meta { position: absolute; left: 0; bottom: 0; max-width: calc(var(--sq, 600px) * 0.36); font-size: calc(var(--sq, 600px) * 0.02); font-weight: 700; color: var(--muted); }
     .cross-cell.empty { background: transparent; border: 0; }
     .cross-cell.arm   { background: #ffffff; border: 2px solid var(--line); color: var(--ink); }
     .cross-cell.char  { background: #f6f8fb; border: 2.5px solid var(--ink); color: var(--ink); }
     .cross-cell.blank {
       background: #fff3f2; border: 6px solid var(--red); color: var(--jade);
-      box-shadow: inset 0 0 0 2px #fff;
+      box-shadow: inset 0 0 0 2px #fff; font-size: calc(var(--sq, 600px) * 0.124);
     }
     .cross-cell.blank.revealed { background: #e8f6ef; border-color: var(--jade); }
 
-    /* 跨中心詞組特別框線（如「大逆不道」） */
+    /* 跨中心詞組特別框線 */
     .cross-cell.span-h {
       box-shadow: inset 0 var(--sp) 0 #1d6fe0, inset 0 calc(var(--sp) * -1) 0 #1d6fe0;
       background: #eef5ff;
@@ -171,6 +164,52 @@
       border-color: var(--jade);
     }
 
+    /* 四說新語：五行四格（上方 4 行延伸成語隨機排序，最下面第 5 行顯示答案） */
+    .sishuo-layer { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: calc(var(--sq, 600px) * 0.02); }
+    .scatter-square.mode-sishuo { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+    .scatter-square.mode-sishuo .sishuo-layer { display: flex; }
+    .scatter-square.mode-sishuo .parts-layer,
+    .scatter-square.mode-sishuo .cross-layer { display: none; }
+    .sishuo-grid {
+      flex: 1 1 auto; min-height: 0;
+      display: grid; grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: calc(var(--sq, 600px) * 0.02);
+    }
+    .sishuo-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: calc(var(--sq, 600px) * 0.02);
+    }
+    .sishuo-row.ans-row {
+      margin-top: calc(var(--sq, 600px) * 0.015);
+      padding-top: calc(var(--sq, 600px) * 0.015);
+      border-top: 3px dashed var(--line);
+    }
+    .sishuo-cell {
+      background: #ffffff; border: 3px solid var(--ink);
+      border-radius: calc(var(--sq, 600px) * 0.02);
+      display: flex; align-items: center; justify-content: center;
+      font-size: calc(var(--sq, 600px) * 0.115); font-weight: 900; line-height: 1;
+      color: var(--ink);
+    }
+    .sishuo-cell.empty {
+      background: #f1f3f6; border: 2px dashed var(--line); color: transparent;
+    }
+    .sishuo-cell.single {
+      background: #fffbeb; border-color: #d97706; color: #92400e;
+    }
+    .sishuo-cell.ans {
+      background: #fff3f2; border: 5px solid var(--red); color: var(--red);
+    }
+    .sishuo-cell.ans.revealed {
+      background: #e8f6ef; border-color: var(--jade); color: var(--jade);
+    }
+    .sishuo-hint {
+      flex: 0 0 auto; text-align: center;
+      font-size: calc(var(--sq, 600px) * 0.036); font-weight: 700; color: var(--muted);
+      background: #fff; border: 2px solid var(--line); border-radius: 10px;
+      padding: calc(var(--sq, 600px) * 0.012) calc(var(--sq, 600px) * 0.02);
+    }
+    .sishuo-hint:empty { display: none; }
 
     .answer-big {
       position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center;
@@ -179,9 +218,13 @@
     }
     .answer-big.show { display: flex; }
 
-    .controls { flex: 0 0 auto; width: var(--sq, 100%); display: flex; flex-direction: column; gap: 8px; }
-    .controls .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .controls button { width: 100%; min-height: clamp(46px, 6.5vh, 64px); font-size: clamp(1.1rem, 2.3vh, 1.5rem); }
+    /* 同一列、縮小按鈕 */
+    .controls { flex: 0 0 auto; width: var(--sq, 100%); }
+    .controls .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .controls button {
+      width: 100%; min-height: 36px; height: 36px; padding: 0 6px;
+      border-radius: 8px; font-size: clamp(0.88rem, 1.5vh, 1.02rem); white-space: nowrap;
+    }
 
     .side {
       min-height: 0; min-width: 0; display: flex; flex-direction: column;
@@ -222,6 +265,7 @@
     .seat-card canvas, .seat-mask {
       width: 100%; aspect-ratio: 1 / 1; flex: none; background: #fff; border: 2px solid var(--line); border-radius: 6px; display: block;
     }
+    .seat-card canvas.quad-card { aspect-ratio: 10 / 3; }
     .seat-mask {
       background: #f2f4f8; border-style: dashed; display: flex; align-items: center; justify-content: center;
       text-align: center; padding: 4px; font-size: var(--seat-fs); font-weight: 700; color: var(--muted);
@@ -231,6 +275,19 @@
     dialog::backdrop { background: rgba(20, 24, 31, 0.7); }
     dialog strong { font-size: 1.8rem; font-weight: 900; }
     dialog canvas { width: 100%; aspect-ratio: 1 / 1; border: 3px solid var(--ink); border-radius: 8px; display: block; }
+    dialog canvas.quad-zoom { aspect-ratio: 10 / 3; }
+
+    #lessonDialog { width: min(560px, 92vw); }
+    .lesson-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px; margin: 12px 0 16px; max-height: 55dvh; overflow-y: auto;
+    }
+    .lesson-opt {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      border: 2px solid var(--line); border-radius: 10px; font-weight: 700; cursor: pointer; background: #fff;
+    }
+    .lesson-opt input { width: 18px; height: 18px; margin: 0; }
+    .lesson-dlg-actions { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
     @media (max-aspect-ratio: 1/1) {
       .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) 26vh; }
@@ -254,6 +311,7 @@
         <select id="gameModeSelect">
           <option value="qiankun">字有乾坤（部件）</option>
           <option value="zhuji">字字珠璣（十字）</option>
+          <option value="sishuo">四說新語（成語）</option>
         </select>
       </label>
       <label class="field">詞數
@@ -265,8 +323,9 @@
         </select>
       </label>
       <label class="field">房號 <input id="roomInput" value="5A" style="width:72px;" /></label>
-      <label class="field">課次 <select id="lessonSelect"><option value="">課次</option></select></label>
+      <button type="button" class="ghost lesson-pick-btn" id="lessonPickBtn" onclick="openLessonDialog()">選課 (0)</button>
       <label class="field">秒數 <input id="secInput" type="number" value="25" min="5" max="120" style="width:72px;" /></label>
+      <label class="field" id="hintSecField">提示秒數 <input id="hintSecInput" type="number" value="10" min="0" max="120" style="width:72px;" /></label>
       <button class="ghost" onclick="loadBankAndRoom()">載入題庫並建房</button>
     </div>
     <div class="top-actions">
@@ -297,15 +356,17 @@
             <div class="cross-grid" id="crossGrid"></div>
             <div class="cross-hint" id="crossHint"></div>
           </div>
+          <div class="sishuo-layer" id="sishuoStage">
+            <div class="sishuo-grid" id="sishuoGrid"></div>
+            <div class="sishuo-hint" id="sishuoHint"></div>
+          </div>
           <div class="answer-big" id="answerBanner"></div>
         </div>
       </div>
       <div class="controls">
         <div class="row">
           <button id="lockBtn" onclick="setPhase('locked')" disabled>立即鎖筆</button>
-          <button class="jade" id="revealBtn" onclick="setPhase('revealed')" disabled>公布答案</button>
-        </div>
-        <div class="row">
+          <button class="jade" id="revealBtn" onclick="setPhase('revealed')" disabled>答案</button>
           <button class="ghost" onclick="prevRound()">上一題</button>
           <button class="ghost" onclick="nextRound()">下一題</button>
         </div>
@@ -320,6 +381,24 @@
       <div class="grid" id="playersGrid"></div>
     </div>
   </div>
+
+  <dialog id="lessonDialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <strong>勾選要出題的課次</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="ghost" style="min-height:36px;padding:0 10px;font-size:0.95rem;" onclick="setAllLessons(true)">全選</button>
+        <button type="button" class="ghost" style="min-height:36px;padding:0 10px;font-size:0.95rem;" onclick="setAllLessons(false)">清空</button>
+      </div>
+    </div>
+    <div class="lesson-list" id="lessonChecklist"></div>
+    <div class="lesson-dlg-actions">
+      <span id="lessonSummary" style="font-weight:700;color:var(--muted);align-self:center;">未勾選</span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="ghost" onclick="document.getElementById('lessonDialog').close()">取消</button>
+        <button type="button" class="jade" onclick="confirmLessonSelection()">套用課次</button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog id="zoomDialog">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;">
@@ -336,18 +415,18 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbxVIebXLiAwoxttABgg532GymanwUGR9UQOsDqrfH87csi1ojfX74qHK6Sfe2QcUC8w/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwZlvGzIynL8AXJkBGbwZrVMPSPxUv6IxRD1X0Cta6FNgqEhBhRTIoDUbgdf3HjFLUO/exec";
     const DB_URL  = "https://ziyouqiankun-5a-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     const db = getDatabase(initializeApp({ databaseURL: DB_URL }));
     let gameMode = "qiankun";
-    let lessons = [], deck = [], roundIdx = -1, endsAt = 0, timerId = null;
+    let lessons = [], selectedLessons = [], deck = [], roundIdx = -1, endsAt = 0, timerId = null;
     let playersData = {}, correctMap = {}, scoresMap = {}, roundCredits = {}, zoomedSeat = null;
-    let currentPhase = "lobby", activeLesson = "", isLocking = false;
+    let currentPhase = "lobby", isLocking = false;
     let unsubPlayers = null, unsubState = null, listeningRoomId = "";
-    let lastPartsKey = "", lastPlacedParts = [], lastAnswer = "", lastCross = null;
+    let lastPartsKey = "", lastPlacedParts = [], lastAnswer = "", lastCross = null, lastSishuo = null;
+    let hintThresholdSec = 10, hintShownThisRound = false;
 
-    // 上排／學生作答區摺疊
     function setTopFolded(f) {
       document.getElementById("topBar").classList.toggle("folded", f);
       document.getElementById("topFoldBtn").textContent = f ? "▼ 設定" : "▲ 摺疊";
@@ -359,7 +438,6 @@
     }
     function isSideFolded() { return document.getElementById("sidePanel").classList.contains("folded"); }
 
-    // 全螢幕
     const fsEl = document.documentElement;
     const fsRequest = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
     const fsExit = document.exitFullscreen || document.webkitExitFullscreen;
@@ -372,6 +450,16 @@
       return currentPhase === "locked" || currentPhase === "revealed";
     }
 
+    function shouldShowSishuoHint() {
+      if (gameMode !== "sishuo" || !lastSishuo?.hint) return false;
+      if (currentPhase === "locked" || currentPhase === "revealed") return true;
+      if (currentPhase !== "writing") return false;
+      const threshold = Math.max(0, Number(document.getElementById("hintSecInput")?.value ?? hintThresholdSec) || 0);
+      if (threshold === 0) return true;
+      const left = endsAt ? Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)) : Infinity;
+      return left <= threshold || hintShownThisRound;
+    }
+
     function fitAnswer() {
       const ab = document.getElementById("answerBanner");
       const isRevealed = currentPhase === "revealed";
@@ -380,11 +468,16 @@
         if (lastCross) renderCrossBoard(lastCross, isRevealed);
         return;
       }
+      if (gameMode === "sishuo") {
+        ab.classList.remove("show");
+        renderSishuoBoard(lastSishuo, isRevealed);
+        return;
+      }
       ab.textContent = isRevealed ? lastAnswer : "";
       ab.classList.toggle("show", isRevealed && !!lastAnswer);
       if (isRevealed && lastAnswer) {
         const n = Array.from(lastAnswer).length;
-        ab.style.fontSize = `calc(var(--sq, 600px) * ${(n > 1 ? 0.72 / n : 0.68).toFixed(3)})`;
+        ab.style.fontSize = `calc(var(--sq, 600px) * ${(n > 1 ? 0.78 / n : 0.76).toFixed(3)})`;
       }
     }
 
@@ -399,7 +492,7 @@
         return;
       }
       const size = 1000, count = list.length;
-      const fontPx = count >= 5 ? size * 0.19 : count === 4 ? size * 0.23 : size * 0.27;
+      const fontPx = count >= 5 ? size * 0.22 : count === 4 ? size * 0.27 : size * 0.31;
       const radius = fontPx * 0.72, margin = radius + 20;
       if (key !== lastPartsKey) {
         const placed = [];
@@ -424,7 +517,6 @@
       }).join("");
     }
 
-    // 7x7 十字盤（中心 [3,3]，上下左右各 3 格）
     function createEmptyCrossGrid(ans = "") {
       const center = 3;
       return Array.from({ length: 7 }, (_, r) =>
@@ -436,7 +528,6 @@
       );
     }
 
-    // 隨機 2～4 詞造詞交會；嚴格守住方向不反轉；跨中心詞組特別框起來
     function buildCrossLayout(item, layoutType = 0) {
       const ans = String(item?.char || "").trim();
       const slots = item?.slots || {};
@@ -453,7 +544,7 @@
 
       const modeSel = document.getElementById("wordCountSelect")?.value || "random";
       const desiredCount = modeSel === "random"
-        ? (2 + Math.floor(Math.random() * 3)) // 2、3、4 隨機
+        ? (2 + Math.floor(Math.random() * 3))
         : Math.min(4, Math.max(2, Number(modeSel) || 2));
 
       const used = { up: false, down: false, left: false, right: false };
@@ -464,9 +555,7 @@
         const chars = Array.from(word);
         const idx = chars.indexOf(ans);
         return {
-          word,
-          chars,
-          idx,
+          word, chars, idx,
           before: chars.slice(0, idx),
           after: chars.slice(idx + 1),
           isSpan: idx > 0 && idx < chars.length - 1,
@@ -475,7 +564,6 @@
 
       for (const p of parsed) {
         if (usedLabels.length >= desiredCount) break;
-
         const fitsV = p.before.length <= center && p.after.length <= (6 - center);
         const fitsH = p.before.length <= center && p.after.length <= (6 - center);
 
@@ -483,100 +571,51 @@
           const canH = fitsH && !used.left && !used.right;
           const canV = fitsV && !used.up && !used.down;
           const preferH = (layoutType + usedLabels.length) % 2 === 0;
-
           if (preferH && canH) {
-            p.before.forEach((ch, i) => {
-              const c = center - (p.before.length - i);
-              grid[center][c] = { type: "char", text: ch, span: "h" };
-            });
-            p.after.forEach((ch, i) => {
-              const c = center + 1 + i;
-              grid[center][c] = { type: "char", text: ch, span: "h" };
-            });
+            p.before.forEach((ch, i) => { grid[center][center - (p.before.length - i)] = { type: "char", text: ch, span: "h" }; });
+            p.after.forEach((ch, i) => { grid[center][center + 1 + i] = { type: "char", text: ch, span: "h" }; });
             grid[center][center] = { type: "blank", text: ans, span: "h" };
             spans.push({ axis: "h", row: center, startCol: center - p.before.length, endCol: center + p.after.length });
-            used.left = true;
-            used.right = true;
-            usedLabels.push(`橫跨框：${p.word}`);
+            used.left = true; used.right = true; usedLabels.push(`橫跨框：${p.word}`);
             continue;
           }
           if (canV) {
-            p.before.forEach((ch, i) => {
-              const r = center - (p.before.length - i);
-              grid[r][center] = { type: "char", text: ch, span: "v" };
-            });
-            p.after.forEach((ch, i) => {
-              const r = center + 1 + i;
-              grid[r][center] = { type: "char", text: ch, span: "v" };
-            });
+            p.before.forEach((ch, i) => { grid[center - (p.before.length - i)][center] = { type: "char", text: ch, span: "v" }; });
+            p.after.forEach((ch, i) => { grid[center + 1 + i][center] = { type: "char", text: ch, span: "v" }; });
             grid[center][center] = { type: "blank", text: ans, span: "v" };
             spans.push({ axis: "v", col: center, startRow: center - p.before.length, endRow: center + p.after.length });
-            used.up = true;
-            used.down = true;
-            usedLabels.push(`直跨框：${p.word}`);
+            used.up = true; used.down = true; usedLabels.push(`直跨框：${p.word}`);
             continue;
           }
           continue;
         }
-
         if (p.before.length > 0 && p.after.length === 0) {
           if (!used.left && p.before.length <= center) {
-            p.before.forEach((ch, i) => {
-              const c = center - (p.before.length - i);
-              grid[center][c] = { type: "char", text: ch };
-            });
-            used.left = true;
-            usedLabels.push(`左→中：${p.word}`);
-            continue;
+            p.before.forEach((ch, i) => { grid[center][center - (p.before.length - i)] = { type: "char", text: ch }; });
+            used.left = true; usedLabels.push(`左→中：${p.word}`); continue;
           }
           if (!used.up && p.before.length <= center) {
-            p.before.forEach((ch, i) => {
-              const r = center - (p.before.length - i);
-              grid[r][center] = { type: "char", text: ch };
-            });
-            used.up = true;
-            usedLabels.push(`上→中：${p.word}`);
-            continue;
+            p.before.forEach((ch, i) => { grid[center - (p.before.length - i)][center] = { type: "char", text: ch }; });
+            used.up = true; usedLabels.push(`上→中：${p.word}`); continue;
           }
         } else if (p.after.length > 0 && p.before.length === 0) {
           if (!used.right && p.after.length <= (6 - center)) {
-            p.after.forEach((ch, i) => {
-              const c = center + 1 + i;
-              grid[center][c] = { type: "char", text: ch };
-            });
-            used.right = true;
-            usedLabels.push(`中→右：${p.word}`);
-            continue;
+            p.after.forEach((ch, i) => { grid[center][center + 1 + i] = { type: "char", text: ch }; });
+            used.right = true; usedLabels.push(`中→右：${p.word}`); continue;
           }
           if (!used.down && p.after.length <= (6 - center)) {
-            p.after.forEach((ch, i) => {
-              const r = center + 1 + i;
-              grid[r][center] = { type: "char", text: ch };
-            });
-            used.down = true;
-            usedLabels.push(`中→下：${p.word}`);
-            continue;
+            p.after.forEach((ch, i) => { grid[center + 1 + i][center] = { type: "char", text: ch }; });
+            used.down = true; usedLabels.push(`中→下：${p.word}`); continue;
           }
         }
       }
 
-      grid[center][center] = {
-        type: "blank",
-        text: ans,
-        span: grid[center][center]?.span || "",
-      };
-
-      const countNote = usedLabels.length < 2
-        ? `僅 ${usedLabels.length} 詞可對齊（未硬湊）`
-        : `${usedLabels.length} 詞交會`;
-
+      grid[center][center] = { type: "blank", text: ans, span: grid[center][center]?.span || "" };
+      const countNote = usedLabels.length < 2 ? `僅 ${usedLabels.length} 詞可對齊（未硬湊）` : `${usedLabels.length} 詞交會`;
       return {
-        char: ans,
-        hint: item?.hint || "",
+        char: ans, hint: "",
         modeLabel: usedLabels.length ? `${countNote}｜${usedLabels.join("、")}` : "詞彙不足，僅中心待猜",
-        countNote,
-        spans,
-        grid,
+        countNote, spans, grid,
       };
     }
 
@@ -587,13 +626,8 @@
       const board = (cross && Array.isArray(cross.grid) && cross.grid.length === 7)
         ? cross
         : { modeLabel: "7×7 十字盤（中心紅框為答案）", hint: "", spans: [], grid: createEmptyCrossGrid(lastAnswer) };
-
-      // 說明裡會帶出完整詞語（含答案），公布答案前只顯示詞數
-      metaEl.textContent = revealAnswer
-        ? `顯示方式：${board.modeLabel || ""}`
-        : (board.countNote ? `顯示方式：${board.countNote}` : "");
-      hintEl.textContent = board.hint ? `提示：${board.hint}` : "";
-
+      metaEl.textContent = revealAnswer ? `顯示方式：${board.modeLabel || ""}` : (board.countNote ? `顯示方式：${board.countNote}` : "");
+      hintEl.textContent = "";
       const spans = Array.isArray(board.spans) ? board.spans : [];
       const html = [];
       for (let r = 0; r < 7; r++) {
@@ -612,20 +646,50 @@
               if (r === sp.endRow) spanCls += " span-end";
             }
           }
-
-          if (!cell || cell.type === "empty") {
-            html.push(`<div class="cross-cell empty"></div>`);
-          } else if (cell.type === "blank") {
-            const text = revealAnswer ? (cell.text || lastAnswer || "✓") : "？";
-            html.push(`<div class="cross-cell blank${revealAnswer ? " revealed" : ""}${spanCls}">${text}</div>`);
-          } else if (cell.type === "arm") {
-            html.push(`<div class="cross-cell arm"></div>`);
-          } else {
-            html.push(`<div class="cross-cell char${spanCls}">${cell.text}</div>`);
-          }
+          if (!cell || cell.type === "empty") html.push(`<div class="cross-cell empty"></div>`);
+          else if (cell.type === "blank") html.push(`<div class="cross-cell blank${revealAnswer ? " revealed" : ""}${spanCls}">${revealAnswer ? (cell.text || lastAnswer || "✓") : "？"}</div>`);
+          else if (cell.type === "arm") html.push(`<div class="cross-cell arm"></div>`);
+          else html.push(`<div class="cross-cell char${spanCls}">${cell.text}</div>`);
         }
       }
       gridEl.innerHTML = html.join("");
+    }
+
+    function renderSishuoBoard(sishuo, revealAnswer = false) {
+      const gridEl = document.getElementById("sishuoGrid");
+      const hintEl = document.getElementById("sishuoHint");
+      const rows = Array.isArray(sishuo?.rows) ? sishuo.rows : ["", "", "", ""];
+      const ans = String(sishuo?.answer || lastAnswer || "").trim();
+      const ansChars = Array.from(ans);
+
+      const html = [];
+      for (let r = 0; r < 4; r++) {
+        const word = String(rows[r] || "").trim();
+        const chars = Array.from(word);
+        const isSingle = chars.length === 1;
+        let rowHtml = `<div class="sishuo-row">`;
+        for (let c = 0; c < 4; c++) {
+          const ch = chars[c] || "";
+          if (!ch) {
+            rowHtml += `<div class="sishuo-cell empty"></div>`;
+          } else {
+            rowHtml += `<div class="sishuo-cell${isSingle ? " single" : ""}">${ch}</div>`;
+          }
+        }
+        rowHtml += `</div>`;
+        html.push(rowHtml);
+      }
+
+      let ansHtml = `<div class="sishuo-row ans-row">`;
+      for (let c = 0; c < 4; c++) {
+        const text = revealAnswer ? (ansChars[c] || "") : "？";
+        ansHtml += `<div class="sishuo-cell ans${revealAnswer ? " revealed" : ""}">${text}</div>`;
+      }
+      ansHtml += `</div>`;
+      html.push(ansHtml);
+
+      gridEl.innerHTML = html.join("");
+      hintEl.textContent = shouldShowSishuoHint() ? `提示：${sishuo.hint}` : "";
     }
 
     function normalizeZhujiLessons(raw) {
@@ -643,18 +707,29 @@
           }
           if (!slots.pos1.length && it.front) slots.pos1.push(it.front);
           if (!slots.pos2.length && it.back) slots.pos2.push(it.back);
-          return { char: it.char || it.answer || "", hint: it.hint || "", slots };
+          return { char: it.char || it.answer || "", hint: "", slots };
         }).filter(x => x.char);
         return { lesson: group.lesson, items };
       }).filter(g => g.items.length);
     }
 
-    function getRoomId() {
-      return (document.getElementById("roomInput").value || "5A").trim().toUpperCase();
+    function normalizeSishuoLessons(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map(group => {
+        const items = (group.items || []).map(it => {
+          const idiom = String(it.idiom || it.answer || it["成語"] || "").trim();
+          const hint = String(it.hint || it["意思提示"] || "").trim();
+          const words = Array.isArray(it.words)
+            ? it.words.map(w => String(w || "").trim()).filter(Boolean)
+            : [it["第一字"], it["第二字"], it["第三字"], it["第四字"]].map(w => String(w || "").trim()).filter(Boolean);
+          return { idiom, hint, words };
+        }).filter(x => x.idiom && x.words.length);
+        return { lesson: group.lesson, items };
+      }).filter(g => g.items.length);
     }
-    function roomRef(path = "") {
-      return ref(db, `rooms/${getRoomId()}${path ? "/" + path : ""}`);
-    }
+
+    function getRoomId() { return (document.getElementById("roomInput").value || "5A").trim().toUpperCase(); }
+    function roomRef(path = "") { return ref(db, `rooms/${getRoomId()}${path ? "/" + path : ""}`); }
 
     function renderQr() {
       const roomId = getRoomId();
@@ -676,45 +751,114 @@
       return copy;
     }
 
+    function updateLessonButtonLabel() {
+      const btn = document.getElementById("lessonPickBtn");
+      if (!lessons.length) {
+        btn.textContent = "選課 (0)";
+        return;
+      }
+      const total = deck.length;
+      btn.textContent = `選課 ${selectedLessons.length}/${lessons.length} (${total}題)`;
+    }
+
+    function updateLessonSummary() {
+      const checks = Array.from(document.querySelectorAll("#lessonChecklist input[type='checkbox']"));
+      const chosen = checks.filter(c => c.checked);
+      const qCount = chosen.reduce((sum, c) => sum + Number(c.dataset.count || 0), 0);
+      document.getElementById("lessonSummary").textContent = chosen.length
+        ? `已勾選 ${chosen.length} 課，共 ${qCount} 題`
+        : "請至少勾選 1 課";
+    }
+
+    window.openLessonDialog = function () {
+      if (!lessons.length) {
+        document.getElementById("connStatus").textContent = "請先按「載入題庫並建房」";
+        return;
+      }
+      const unit = gameMode === "sishuo" ? "則" : "字";
+      const listEl = document.getElementById("lessonChecklist");
+      const setSel = new Set(selectedLessons.map(String));
+      listEl.innerHTML = lessons.map(l => {
+        const id = String(l.lesson);
+        const cnt = (l.items || []).length;
+        const checked = setSel.has(id) ? "checked" : "";
+        return `<label class="lesson-opt"><input type="checkbox" value="${id}" data-count="${cnt}" ${checked} onchange="updateLessonSummary()" /><span>第 ${id} 課 (${cnt}${unit})</span></label>`;
+      }).join("");
+      window.updateLessonSummary = updateLessonSummary;
+      updateLessonSummary();
+      document.getElementById("lessonDialog").showModal();
+    };
+
+    window.setAllLessons = function (checked) {
+      document.querySelectorAll("#lessonChecklist input[type='checkbox']").forEach(c => { c.checked = checked; });
+      updateLessonSummary();
+    };
+
+    window.confirmLessonSelection = async function () {
+      const chosen = Array.from(document.querySelectorAll("#lessonChecklist input[type='checkbox']:checked")).map(c => String(c.value));
+      if (!chosen.length) {
+        alert("請至少勾選 1 課");
+        return;
+      }
+      applySelectedLessons(chosen);
+      document.getElementById("lessonDialog").close();
+      if (listeningRoomId) {
+        await update(roomRef("state"), {
+          mode: gameMode, phase: "lobby", round: 0, totalRounds: deck.length,
+          lesson: selectedLessons.join(","), parts: [], cross: null, sishuo: null, answer: "", endsAt: 0
+        });
+      }
+      const labelMap = { qiankun: "字有乾坤", zhuji: "字字珠璣", sishuo: "四說新語" };
+      document.getElementById("connStatus").textContent = `已連線｜${labelMap[gameMode]} 第 ${selectedLessons.join("、")} 課共 ${deck.length} 題`;
+    };
+
+    function applySelectedLessons(lessonValues) {
+      const targetSet = new Set((lessonValues || []).map(String));
+      const matched = lessons.filter(l => targetSet.has(String(l.lesson)));
+      const effective = matched.length ? matched : (lessons.length ? [lessons[0]] : []);
+      if (!effective.length) {
+        selectedLessons = []; deck = [];
+        document.getElementById("startRoundBtn").disabled = true;
+        document.getElementById("roundInfo").textContent = "第 0 / 0 題";
+        updateLessonButtonLabel();
+        return;
+      }
+      selectedLessons = effective.map(l => String(l.lesson));
+      const merged = effective.flatMap(l => (l.items || []).map(it => ({ ...it, _lesson: String(l.lesson) })));
+      deck = shuffle(merged);
+      roundIdx = -1; correctMap = {}; scoresMap = {}; roundCredits = {};
+      lastCross = null; lastSishuo = null;
+      if (gameMode === "zhuji") renderCrossBoard(null, false);
+      if (gameMode === "sishuo") renderSishuoBoard(null, false);
+      document.getElementById("startRoundBtn").disabled = deck.length === 0;
+      document.getElementById("roundInfo").textContent = `第 0 / ${deck.length} 題`;
+      updateLessonButtonLabel();
+    }
+
     function applyModeUI() {
       const sq = document.getElementById("boardSquare");
       sq.classList.toggle("mode-qiankun", gameMode === "qiankun");
       sq.classList.toggle("mode-zhuji", gameMode === "zhuji");
-      document.getElementById("brandTitle").textContent =
-        gameMode === "zhuji" ? "字字珠璣｜大屏幕" : "字有乾坤｜大屏幕";
-      if (gameMode === "zhuji") {
-        renderCrossBoard(lastCross, currentPhase === "revealed");
-      }
-    }
-
-    function applyLessonDeck(lessonValue) {
-      const sel = document.getElementById("lessonSelect");
-      const target = String(lessonValue ?? sel.value ?? "");
-      const found = lessons.find(l => String(l.lesson) === target) || lessons[0];
-      if (!found) {
-        activeLesson = ""; deck = [];
-        document.getElementById("startRoundBtn").disabled = true;
-        document.getElementById("roundInfo").textContent = "第 0 / 0 題";
-        return;
-      }
-      activeLesson = String(found.lesson);
-      sel.value = activeLesson;
-      deck = shuffle(found.items || []);
-      roundIdx = -1; correctMap = {}; scoresMap = {}; roundCredits = {};
-      lastCross = null;
-      if (gameMode === "zhuji") renderCrossBoard(null, false);
-      document.getElementById("startRoundBtn").disabled = deck.length === 0;
-      document.getElementById("roundInfo").textContent = `第 0 / ${deck.length} 題`;
+      sq.classList.toggle("mode-sishuo", gameMode === "sishuo");
+      document.getElementById("hintSecField").style.display = gameMode === "sishuo" ? "" : "none";
+      const titles = { qiankun: "字有乾坤｜大屏幕", zhuji: "字字珠璣｜大屏幕", sishuo: "四說新語｜大屏幕" };
+      document.getElementById("brandTitle").textContent = titles[gameMode] || "大屏幕";
+      if (gameMode === "zhuji") renderCrossBoard(lastCross, currentPhase === "revealed");
+      if (gameMode === "sishuo") renderSishuoBoard(lastSishuo, currentPhase === "revealed");
+      updateLessonButtonLabel();
+      renderGrid();
     }
 
     window.loadBankAndRoom = async function () {
       gameMode = document.getElementById("gameModeSelect").value;
+      hintThresholdSec = Math.max(0, Number(document.getElementById("hintSecInput").value) || 0);
       applyModeUI();
       renderQr();
       const status = document.getElementById("connStatus");
       status.textContent = "讀取題庫中...";
-      const prevLesson = activeLesson || document.getElementById("lessonSelect").value;
-      const action = gameMode === "zhuji" ? "getZhujiQuestions" : "getQuestions";
+      const prevSelected = selectedLessons.slice();
+      const actionMap = { qiankun: "getQuestions", zhuji: "getZhujiQuestions", sishuo: "getSishuoQuestions" };
+      const action = actionMap[gameMode] || "getQuestions";
       try {
         const res = await fetch(`${GAS_URL}?action=${action}&t=${Date.now()}`, { redirect: "follow" });
         const text = await res.text();
@@ -722,32 +866,25 @@
         if (!res.ok || (json.status && json.status !== "ok")) {
           throw new Error(json.message || `HTTP ${res.status}`);
         }
-        lessons = gameMode === "zhuji"
-          ? normalizeZhujiLessons(json.data || [])
-          : (Array.isArray(json.data) ? json.data : []);
+        if (gameMode === "zhuji") lessons = normalizeZhujiLessons(json.data || []);
+        else if (gameMode === "sishuo") lessons = normalizeSishuoLessons(json.data || []);
+        else lessons = Array.isArray(json.data) ? json.data : [];
+
         if (!lessons.length) {
-          throw new Error(gameMode === "zhuji" ? "題庫為空，請確認 GAS 支援 getZhujiQuestions 與「字字珠璣」分頁" : "題庫陣列為空");
+          throw new Error(`題庫為空，請確認 GAS 支援 ${action} 與對應工作表分頁`);
         }
 
-        const sel = document.getElementById("lessonSelect");
-        sel.innerHTML = lessons.map(l => `<option value="${l.lesson}">第 ${l.lesson} 課 (${(l.items || []).length}字)</option>`).join("");
-        const hasPrev = lessons.some(l => String(l.lesson) === String(prevLesson));
-        applyLessonDeck(hasPrev ? prevLesson : lessons[0].lesson);
-
-        sel.onchange = async () => {
-          applyLessonDeck(sel.value);
-          await update(roomRef("state"), {
-            mode: gameMode, phase: "lobby", round: 0, totalRounds: deck.length,
-            lesson: activeLesson, parts: [], cross: null, answer: "", endsAt: 0
-          });
-        };
+        const available = new Set(lessons.map(l => String(l.lesson)));
+        const keep = prevSelected.filter(v => available.has(v));
+        applySelectedLessons(keep.length ? keep : [String(lessons[0].lesson)]);
 
         listenRoom();
         await set(roomRef("state"), {
           mode: gameMode, phase: "lobby", round: 0, totalRounds: deck.length,
-          lesson: activeLesson, parts: [], cross: null, answer: "", endsAt: 0
+          lesson: selectedLessons.join(","), parts: [], cross: null, sishuo: null, answer: "", endsAt: 0
         });
-        status.textContent = `已連線｜${gameMode === "zhuji" ? "字字珠璣" : "字有乾坤"} 第 ${activeLesson} 課共 ${deck.length} 題`;
+        const labelMap = { qiankun: "字有乾坤", zhuji: "字字珠璣", sishuo: "四說新語" };
+        status.textContent = `已連線｜${labelMap[gameMode]} 第 ${selectedLessons.join("、")} 課共 ${deck.length} 題`;
       } catch (e) {
         status.textContent = "題庫載入失敗：" + e.message;
         console.error(e);
@@ -764,8 +901,8 @@
       unsubPlayers = onValue(roomRef("players"), snap => {
         playersData = snap.val() || {};
         renderGrid();
-        if (zoomedSeat && isAnswersVisible()) {
-          drawStrokes(document.getElementById("zoomCanvas"), playersData[zoomedSeat]?.strokes || []);
+        if (zoomedSeat && isAnswersVisible() && playersData[zoomedSeat]) {
+          drawPlayer(document.getElementById("zoomCanvas"), playersData[zoomedSeat]);
         }
       });
       unsubState = onValue(roomRef("state"), snap => {
@@ -785,16 +922,20 @@
 
         const isRevealed = currentPhase === "revealed";
         lastAnswer = st.answer || "";
+        endsAt = st.endsAt || 0;
         if (gameMode === "zhuji") {
           lastCross = st.cross || (st.answer ? buildCrossLayout({ char: st.answer, slots: {} }, (st.round || 1) - 1) : null);
           renderCrossBoard(lastCross, isRevealed);
+          document.getElementById("answerBanner").classList.remove("show");
+        } else if (gameMode === "sishuo") {
+          lastSishuo = st.sishuo || { rows: ["", "", "", ""], answer: lastAnswer, hint: "" };
+          renderSishuoBoard(lastSishuo, isRevealed);
           document.getElementById("answerBanner").classList.remove("show");
         } else {
           renderScatteredParts(st.parts || [], st.round || 0);
           document.getElementById("partsStage").classList.toggle("dim", isRevealed && !!lastAnswer);
           fitAnswer();
         }
-        endsAt = st.endsAt || 0;
         startTicker();
         if (prevPhase !== currentPhase) {
           if (currentPhase === "writing") setSideFolded(true);
@@ -815,6 +956,15 @@
         timerEl.textContent = left;
         timerEl.classList.toggle("long", left >= 100);
         timerEl.classList.toggle("urgent", currentPhase === "writing" && left <= 5);
+        if (gameMode === "sishuo" && currentPhase === "writing") {
+          const threshold = Math.max(0, Number(document.getElementById("hintSecInput")?.value ?? hintThresholdSec) || 0);
+          if (threshold === 0 || left <= threshold) {
+            if (!hintShownThisRound) {
+              hintShownThisRound = true;
+              renderSishuoBoard(lastSishuo, false);
+            }
+          }
+        }
         if (left === 0 && currentPhase === "writing" && !isLocking) {
           isLocking = true;
           try { await setPhase("locked"); } finally { isLocking = false; }
@@ -828,6 +978,8 @@
       try {
         roundIdx = idx;
         correctMap = {};
+        hintShownThisRound = false;
+        hintThresholdSec = Math.max(0, Number(document.getElementById("hintSecInput").value) || 0);
         const item = deck[roundIdx];
         const sec = Number(document.getElementById("secInput").value) || 25;
         await remove(roomRef("players"));
@@ -837,17 +989,24 @@
           phase: "writing",
           round: roundIdx + 1,
           totalRounds: deck.length,
-          lesson: activeLesson || document.getElementById("lessonSelect").value,
-          answer: item.char,
+          lesson: item._lesson || selectedLessons.join(","),
+          answer: gameMode === "sishuo" ? item.idiom : item.char,
           endsAt: Date.now() + sec * 1000,
         };
         if (gameMode === "zhuji") {
-          const cross = buildCrossLayout(item, roundIdx);
-          payload.cross = cross;
+          payload.cross = buildCrossLayout(item, roundIdx);
           payload.parts = [];
+          payload.sishuo = null;
+        } else if (gameMode === "sishuo") {
+          const shuffledRows = shuffle((item.words || []).slice(0, 4));
+          while (shuffledRows.length < 4) shuffledRows.push("");
+          payload.sishuo = { rows: shuffledRows, answer: item.idiom, hint: item.hint || "" };
+          payload.parts = [];
+          payload.cross = null;
         } else {
           payload.parts = shuffle(item.parts || []);
           payload.cross = null;
+          payload.sishuo = null;
         }
         await update(roomRef("state"), payload);
         document.getElementById("lockBtn").disabled = false;
@@ -885,17 +1044,70 @@
     window.prevRound  = () => { commitRound(); return pushRound(Math.max(0, roundIdx - 1)); };
     window.setPhase   = phase => update(roomRef("state"), { phase, ...(phase === "locked" ? { endsAt: Date.now() } : {}) });
 
+    function hasAnyStroke(list) {
+      return Array.isArray(list) && list.some(s => Array.isArray(s) && s.length > 0);
+    }
+
+    function getSlotList(p) {
+      if (!p?.slots) return [];
+      return Array.isArray(p.slots) ? p.slots : Object.values(p.slots);
+    }
+
+    function hasPlayerAnswered(p) {
+      if (!p) return false;
+      const slotList = getSlotList(p);
+      const hasSlots = slotList.some(slot => hasAnyStroke(slot));
+      return hasSlots || hasAnyStroke(p.strokes);
+    }
+
     function drawStrokes(canvas, strokes) {
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.lineWidth = canvas.width * 0.035; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111827";
       for (const s of (strokes || [])) {
-        if (!s.length) continue;
+        if (!Array.isArray(s) || !s.length) continue;
         ctx.beginPath();
         ctx.moveTo(s[0].x * canvas.width, s[0].y * canvas.height);
         for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x * canvas.width, s[i].y * canvas.height);
         ctx.stroke();
       }
+    }
+
+    function drawPlayer(canvas, p) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const slotList = getSlotList(p);
+
+      if (gameMode === "sishuo" && slotList.length > 0) {
+        const w = canvas.width / 4;
+        const h = canvas.height;
+        const box = Math.min(w, h);
+        const offsetY = (h - box) / 2;
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 0; i < 4; i++) {
+          const ox = i * w;
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = Math.max(1.5, canvas.width * 0.004);
+          ctx.strokeRect(ox + 2, offsetY + 2, box - 4, box - 4);
+
+          ctx.strokeStyle = "#111827";
+          ctx.lineWidth = box * 0.045;
+          for (const s of (slotList[i] || [])) {
+            if (!Array.isArray(s) || !s.length) continue;
+            ctx.beginPath();
+            ctx.moveTo(ox + s[0].x * box, offsetY + s[0].y * box);
+            for (let j = 1; j < s.length; j++) {
+              ctx.lineTo(ox + s[j].x * box, offsetY + s[j].y * box);
+            }
+            ctx.stroke();
+          }
+        }
+        return;
+      }
+
+      drawStrokes(canvas, p?.strokes || []);
     }
 
     function sizeSquare() {
@@ -912,9 +1124,10 @@
       const pad = parseFloat(getComputedStyle(grid).paddingLeft) || 10, gap = 10;
       const W = grid.clientWidth - pad * 2, H = grid.clientHeight - pad * 2;
       if (W <= 0 || H <= 0) return;
+      const isQuad = gameMode === "sishuo";
       const fsOf = w => Math.max(11, Math.min(19, w * 0.1));
-      const cardH = w => w + 8 + fsOf(w) * 1.4;
-      const maxW = 300, minW = 52;
+      const cardH = w => (isQuad ? w * 0.3 : w) + 8 + fsOf(w) * 1.4;
+      const maxW = isQuad ? 420 : 300, minW = isQuad ? 120 : 52;
       const startCols = Math.max(1, Math.ceil((W + gap) / (maxW + gap)));
       let best = null;
       for (let cols = startCols; cols <= Math.max(n, startCols); cols++) {
@@ -936,19 +1149,26 @@
       const keys = Object.keys(playersData).sort();
       const visible = isAnswersVisible();
       grid.innerHTML = "";
-      const answeredN = keys.filter(k => Array.isArray(playersData[k].strokes) && playersData[k].strokes.some(st => Array.isArray(st) && st.length > 0)).length;
+      const answeredN = keys.filter(k => hasPlayerAnswered(playersData[k])).length;
       document.getElementById("sideCount").textContent = visible ? `學生作答（${keys.length}人）` : `學生作答 ${answeredN}/${keys.length}`;
       for (const k of keys) {
         const p = playersData[k];
-        const hasStrokes = Array.isArray(p.strokes) && p.strokes.some(s => Array.isArray(s) && s.length > 0);
+        const hasStrokes = hasPlayerAnswered(p);
         const card = document.createElement("div");
         card.className = "seat-card" + (visible && correctMap[k] ? " correct" : "") + (!visible ? " hidden-answer" : "") + (!visible && hasStrokes ? " answered" : "");
         const badgeText = visible ? (correctMap[k] ? "✅ " : "") + totalOf(k) + "分" : (hasStrokes ? "✍️已答" : "等待");
         card.innerHTML = `<div class="seat-head"><span>${p.seat || k}號</span><span class="badge">${badgeText}</span>${visible ? '<button class="zoom-btn" title="放大">🔍</button>' : ""}</div>`;
         if (visible) {
           const canvas = document.createElement("canvas");
-          canvas.width = 360; canvas.height = 360;
-          drawStrokes(canvas, p.strokes);
+          if (gameMode === "sishuo") {
+            canvas.className = "quad-card";
+            canvas.width = 720;
+            canvas.height = 216;
+          } else {
+            canvas.width = 360;
+            canvas.height = 360;
+          }
+          drawPlayer(canvas, p);
           card.appendChild(canvas);
           card.onclick = () => toggleCorrect(k);
           card.querySelector(".zoom-btn").onclick = e => { e.stopPropagation(); openZoom(k, p); };
@@ -977,7 +1197,17 @@
       if (!isAnswersVisible()) return;
       zoomedSeat = key;
       document.getElementById("zoomTitle").textContent = `${p.seat || key} 號作答`;
-      drawStrokes(document.getElementById("zoomCanvas"), p.strokes);
+      const zoomCanvas = document.getElementById("zoomCanvas");
+      if (gameMode === "sishuo") {
+        zoomCanvas.className = "quad-zoom";
+        zoomCanvas.width = 1200;
+        zoomCanvas.height = 360;
+      } else {
+        zoomCanvas.className = "";
+        zoomCanvas.width = 800;
+        zoomCanvas.height = 800;
+      }
+      drawPlayer(zoomCanvas, p);
       const btn = document.getElementById("toggleScoreBtn");
       btn.textContent = correctMap[key] ? "取消答對" : "標記答對";
       btn.onclick = () => toggleCorrect(key);
@@ -1016,6 +1246,10 @@
     document.getElementById("gameModeSelect").addEventListener("change", () => {
       gameMode = document.getElementById("gameModeSelect").value;
       applyModeUI();
+    });
+    document.getElementById("hintSecInput").addEventListener("change", () => {
+      hintThresholdSec = Math.max(0, Number(document.getElementById("hintSecInput").value) || 0);
+      if (gameMode === "sishuo") renderSishuoBoard(lastSishuo, currentPhase === "revealed");
     });
     document.getElementById("roomInput").addEventListener("change", renderQr);
     renderQr();
